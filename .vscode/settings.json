@@ -2,5 +2,6 @@
     "postman.settings.dotenv-detection-notification-visibility": false,
     "conventionalCommits.scopes": [
         "admin-user-management"
-    ]
+    ],
+    "liveServer.settings.port": 5501
 }
