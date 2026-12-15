@@ -17,6 +17,17 @@ Rules:
 - Do not assume the README describes the current implementation; confirm behavior in `src/`.
 - `npm run build` is the repository build command. `npm run lint` and `npm run format` modify files, so inspect their diff before accepting those changes.
 
+## API documentation
+
+`docs/api/` documents every endpoint for frontend and backend developers: one file per module, plus `README.md` for shared rules. Keep it in step with the code.
+
+- Update it in the same change whenever you add, change or remove an endpoint. That includes its path, guards or scopes, request fields, validation, response, error messages, cookies and enum values.
+- **New or changed endpoint:** edit `docs/api/<module>.md` (the table at the top and the endpoint's own section) and the "All endpoints" table in `docs/api/README.md`.
+- **New module:** create `docs/api/<module>.md` with the same layout as the existing files, and add it to the module table in `docs/api/README.md`.
+- **Shared behavior** (auth, cookies, CORS, response or error format, pagination, enums): edit `docs/api/README.md`.
+- **Fixed a documented problem:** remove its "Known issue" note.
+- Document what the code does, not what it should do. Copy messages exactly, use simple English, and never put real secrets or user data in examples.
+
 ## How this codebase is built
 
 NestJS 11 modular monolith, ports-and-adapters per feature. A request flows:
@@ -49,6 +60,7 @@ Each folder has an `index.ts` barrel (`export * from './x'`); add new files to i
 5. DTO, then the controller method.
 6. New module only: register it in `src/app.module.ts`; export only tokens other modules need.
 7. Verify with `npx tsc --noEmit -p tsconfig.json` and `npx eslint <changed files>` (no `--fix`), then `graphify update src`.
+8. Update `docs/api/` (see [API documentation](#api-documentation)). The endpoint is not finished until this is done.
 
 ### Templates
 
