@@ -31,6 +31,11 @@ export const ROUTES = {
     ANALYTICS: 'auction-analytics',
   },
 
+  // FOR PAYMENTS
+  PAYMENTS: {
+    ROOT: 'payments',
+  },
+
   LIVES: {
     ROOT: `lives`,
   },

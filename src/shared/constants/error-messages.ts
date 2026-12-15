@@ -10,6 +10,10 @@ export const ERROR_MESSAGES = {
   INVALID_DURATION_FORMAT: 'Invalid duration format. Use HH:MM',
   SCHEDULED_TIME_MUST_BE_IN_THE_FUTURE: 'Scheduled time must be in the future',
 
+  // FOR PAYMENTS
+  INVALID_PAYMENT_AMOUNT:
+    'Payment amount must be a positive whole number in paisa',
+
   // FOR CHANNEL MODULE
   CHANNEL_BLOCKED: 'Channel blocked',
   PERMISSION_DENIED: 'Permission denied',

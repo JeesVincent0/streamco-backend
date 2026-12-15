@@ -19,6 +19,9 @@ export const SUCCESS_MESSAGE = {
   SCHEDULED_LIVE_STATUS_CHANGED_SUCCESSFULLY:
     'Scheduled live status changed successfully',
 
+  // FOR PAYMENTS
+  PAYMENT_CREATED_SUCCESSFULLY: 'Payment created successfully',
+
   // ANALYTICS
   AUCTION_ANALYTICS_DATA_FETCHED_SUCCESSFULLY:
     'Auction analytics data fetched successfully',

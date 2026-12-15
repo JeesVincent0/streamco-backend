@@ -25,6 +25,7 @@ src/
     channels/                   Channel domain and user/admin APIs
     live/                       Scheduling, calendar queries, cancellation queue
     analytics/                  Advertiser-facing scheduled-live analytics
+    payments/                   Payment records (created as PENDING)
   shared/
     application/                Cross-module use cases, ports, tokens
     constants/                  Route, error, success, and logging constants
@@ -51,7 +52,7 @@ Each feature module generally follows a ports-and-adapters / clean architecture 
 - All HTTP routes receive the global `/api` prefix. Health check is `GET /api/health/redis`.
 - `TransformResponseInterceptor` is registered globally through `APP_INTERCEPTOR`, but only wraps responses for handlers that carry the `@ResponseMessage(...)` metadata. The wrapper shape is `{ status: 'success', message, data? }`.
 - `AppExceptionFilter` catches `AppError` and emits `{ statusCode, message, data }`. Other Nest exceptions are left to Nest's standard handling. `GlobalExceptionFilter` exists but is not the filter registered by `main.ts`.
-- Root module imports `ConfigModule` globally, Mongo, logger, then auth, user, category, channels, live, and analytics modules.
+- Root module imports `ConfigModule` globally, Mongo, logger, then auth, user, category, channels, live, analytics, and payments modules.
 - `@/*` is a TypeScript path alias for `src/*` (configured in `tsconfig.json`).
 
 ## Feature/module responsibilities
@@ -84,6 +85,10 @@ Owns live scheduling, monthly/day calendar queries, scheduled-live lookup/cancel
 
 Currently exposes advertiser auction analytics via `AdvertiserAnalyticsController` and `GetAuctionAnalyticsUsecase`. The use case composes live, channel, category, and storage ports. Do not infer from the “auction analytics” name that bid placement/auction settlement modules exist here.
 
+### `payments`
+
+Owns the payment entity, `PaymentGateway`/`PaymentStatus` enums, `Amount` value object (positive integer, in paisa), and the `payments` collection. `CreatePaymentUsecase` only stores a `PENDING` record for the signed-in user; no gateway (Razorpay/Stripe) is called yet. Add new gateways in `payments/domain/enums/payment-gateway.enum.ts`.
+
 ## API and authorization map
 
 All paths below are relative to `/api`; combine decorator paths/constants in the controller to determine exact route spelling. Controllers are the source of truth.
@@ -95,6 +100,7 @@ All paths below are relative to `/api`; combine decorator paths/constants in the
 - Channel routes: base channel lookup, channel create/list, and admin list/detail/status operations. User routes use access-token/scope guards; channel activity/ownership checks apply to relevant routes.
 - Live routes: channel live scheduling, month/day queries, scheduled-live lookup/cancellation; advertiser scheduled-live list. Routes use access-token, active-user, scope, and/or channel-active checks according to controller.
 - Advertiser analytics: auction analytics endpoint; access-token, active-user, and scope guards.
+- `payments`: `POST` creates a pending payment; access-token, active-user, and scope (`USER:WRITE`) guards.
 
 Before changing authorization, inspect both the controller and the actual guard implementation. Do not trust route comments alone. Keep response-message decorators/constants aligned with public response behavior.
 
