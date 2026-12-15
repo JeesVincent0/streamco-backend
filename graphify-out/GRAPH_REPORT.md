@@ -1,22 +1,22 @@
 # Graph Report - src  (2026-12-15)
 
 ## Corpus Check
-- 599 files · ~34,495 words
+- 599 files · ~34,498 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2234 nodes · 6299 edges · 106 communities (72 shown, 34 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 202 edges (avg confidence: 0.85)
+- 2236 nodes · 6296 edges · 115 communities (75 shown, 40 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 201 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c76bfdf0`
+- Built from commit: `0f0cecde`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - ILogger
-- Email
+- user/domain/index.ts
 - RedisAuthCachedUserRepository
 - UserGender
 - channel.module.ts
@@ -27,7 +27,7 @@
 - signup.provider.ts
 - RefreshToken
 - ILiveRepo
-- user/domain/index.ts
+- UserRole
 - Category
 - user.controller.ts
 - channel-live.controller.ts
@@ -38,16 +38,16 @@
 - BaseUser
 - User
 - ref_nestjs_common
-- confirm-signup-user.usecase.ts
-- SCOPE
-- update-channel-images.usecase.ts
+- generate-otp.usecase.ts
+- Email
+- channels/application/inputs/index.ts
 - Channel
 - OtpPurpose
 - get-all-categories.impl.ts
-- CHANNEL_STATUS
-- get-auction-analytics.usecase.ts
-- auth.module.ts
 - ref_nestjs_mongoose
+- admin.channel.controller.ts
+- auth.module.ts
+- channel-analytics.schema.ts
 - SucceessResType
 - live.repository.ts
 - UpdateUserEmailInput
@@ -56,67 +56,76 @@
 - .googleCallBack
 - CATEGORY_STATUS
 - .updateUserStatus
-- category/application/ports/index.ts
+- create-category.usecase.ts
 - category.providers.ts
 - AdvertiserScheduledLivesDto
-- channel-live.dto.ts/index.ts
+- auth/application/output/index.ts
 - BadRequestError
 - GetAllChannelsUseCaseInPut
-- get-scheduled-lives.usecase.ts
-- create-user-with-google-auth.usecase.ts
+- shared/application/ports/index.ts
+- reset-password.usecase.ts
 - get-schedule-lives.ts
-- live/application/outputs/index.ts
+- get-scheduled-lives.usecase.ts
 - Password
 - .resetPassword
 - .getAllChannels
 - auth/presentation/dto/index.ts
-- .execute
+- otp/verify-otp.usecase.ts
 - .refreshToken
 - RegistrationController
 - PaymentGateway
 - ChannelLiveController
-- CategoryDocument
-- channels/application/output/index.ts
-- channel.repository.ts
+- shared/domain/index.ts
 - IChannelRepo
+- ChannelRepository
+- update-channel-status.usecase.ts
 - create-payment.usecase.ts
 - IMailService
 - CategoryController
 - channels/application/inputs/index.ts
 - Payment
 - live/application/inputs/index.ts
-- user/application/inputs/index.ts
-- app.module.ts
-- IStorageService
+- advertiser-scheduled-lives.usecase.ts
+- transform-response.intercepotors.ts
+- .getChannels
 - .getScheduledLives
-- active-user.guard.ts
+- ErrorCode
 - VerifyOtpInput
 - .createPayment
-- update-user-social-links.usecase.ts
+- .execute
 - SignupNormalUserDto
-- CreateChannelDto
-- GetChannelsQueryDto
+- .getAuctionAnalytics
+- IBaseRepositoryPort
 - UpdateBasicDto
 - shared.provoder.ts
 - SignupAdvertiserUserDto
 - Time
-- .execute
-- CloudinaryService
-- live.worker.queue.ts
+- .log
+- get-user-profile.mapper.ts
+- logger/index.ts
 - OtpVerificationDto
 - tokens.usecase.ts
 - payment.providers.ts
 - create-id.ts
 - FileLogger
-- RedisService
+- ref_nestjs_common
 - ref_class_validator
 - BlacklistTokenPort
 - UserStatus
-- google.strategy.ts
-- modules_user_domain_index_userstatus
+- GetChannelsQueryArgsDto
+- AppForbiddenException
 - ScheduleLiveDto
+- update-user-email.usecase.port.ts
 - LiveQueueWorker
 - Amount
+- CreatePaymentDto
+- SortBy
+- USER_REPOSITORY_PORT
+- advertiser.schema.ts
+- ResendOtpDto
+- SortBy
+- GetBaseUserUseCase
+- SharedModule
 
 ## God Nodes (most connected - your core abstractions)
 1. `BadRequestError` - 94 edges
@@ -131,152 +140,156 @@
 10. `UserRepositoryPort` - 43 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `ICreatePaymentInput` --references--> `PaymentGateway`  [EXTRACTED]
-  src/modules/payments/application/inputs/create-payment.input.ts → src/modules/payments/domain/enums/payment-gateway.enum.ts
-- `ICreatePaymentOutput` --references--> `PaymentGateway`  [EXTRACTED]
-  src/modules/payments/application/outputs/create-payment.output.ts → src/modules/payments/domain/enums/payment-gateway.enum.ts
-- `ICreatePaymentOutput` --references--> `PaymentStatus`  [EXTRACTED]
-  src/modules/payments/application/outputs/create-payment.output.ts → src/modules/payments/domain/enums/payment-status.enum.ts
-- `PaymentRepositoryMongooseImpl` --implements--> `IPaymentRepo`  [EXTRACTED]
-  src/modules/payments/infrastructure/repository/payment.repository.ts → src/modules/payments/application/ports/out/payment.repo.port.ts
-- `CreatePaymentProps` --references--> `PaymentGateway`  [EXTRACTED]
-  src/modules/payments/domain/interfaces/create-payment.input.ts → src/modules/payments/domain/enums/payment-gateway.enum.ts
+- `ScheduleLiveUseCase` --implements--> `IScheduleLiveUseCase`  [EXTRACTED]
+  src/modules/live/application/usecase/schedule-live.usecase.ts → src/modules/live/application/ports/in/schedule-live.usecase.port.ts
+- `CategoryCheckerImpl` --implements--> `ICategoryChecker`  [EXTRACTED]
+  src/modules/category/infrastructure/adapters/category-chack.adapter.ts → src/modules/live/application/ports/out/category-chacker.adapter.port.ts
+- `User` --inherits--> `BaseUser`  [EXTRACTED]
+  src/modules/user/domain/entity/user.entity.ts → src/modules/user/domain/entity/base-user.entity.ts
+- `User` --references--> `UserGender`  [EXTRACTED]
+  src/modules/user/domain/entity/user.entity.ts → src/modules/user/domain/enums/user-gender.enum.ts
+- `Advertiser` --inherits--> `BaseUser`  [EXTRACTED]
+  src/modules/user/domain/entity/advertiser.entity.ts → src/modules/user/domain/entity/base-user.entity.ts
 
 ## Import Cycles
 - 4-file cycle: `src/modules/user/application/index.ts -> src/modules/user/application/use-cases/index.ts -> src/modules/user/application/use-cases/update-user/index.ts -> src/modules/user/application/use-cases/update-user/update-user-status.usecase.ts -> src/modules/user/application/index.ts`
 
-## Communities (106 total, 34 thin omitted)
+## Communities (115 total, 40 thin omitted)
 
 ### Community 0 - "ILogger"
-Cohesion: 0.08
-Nodes (25): IGenerateTokenUseCase, IGoogleAuthUseCase, IRefreshTokenUseCase, IResetPasswordUseCase, ISignoutUseCase, ITokenBlackListUseCase, ResetPasswordUseCase, GoogleAuthUseCase (+17 more)
+Cohesion: 0.12
+Nodes (12): IGenerateTokenUseCase, IRefreshTokenUseCase, AdminSigninUseCase, SigninUseCase, SignoutUseCase, GenerateTokenUseCase, RefreshTokenUseCase, TokenBlackListUseCase (+4 more)
 
-### Community 1 - "Email"
-Cohesion: 0.06
-Nodes (20): VerifyOtpUseCase, AgeRules, VerifyPassword, CreateAdvertiserUserInput, CreateNormalUserInput, CreateUserOutPut, UpdateUserEmailUseCase, CreateAdvertiserWithGoogleAuthProps (+12 more)
+### Community 1 - "user/domain/index.ts"
+Cohesion: 0.12
+Nodes (10): AgeRules, ResponseData, TokenPayload, IGetUserProfileUseCase, UserRepositoryPort, GetUserProfileUseCase, UpdateUserAvatarUlrUsecase, UpdateUserStatusUseCase (+2 more)
 
 ### Community 3 - "UserGender"
-Cohesion: 0.13
-Nodes (12): UserGender, FEMALE, MALE, NON_BINARY, PREFER_NOT_TO_SAY, AdvertiserRestoreProps, BaseUserRestoreProps, CreateAdvertiserProps (+4 more)
+Cohesion: 0.12
+Nodes (11): UserGender, FEMALE, MALE, NON_BINARY, PREFER_NOT_TO_SAY, AdvertiserRestoreProps, BaseUserRestoreProps, CreateAdvertiserProps (+3 more)
 
 ### Community 4 - "channel.module.ts"
-Cohesion: 0.18
-Nodes (13): CHANNEL_REPO_TOKEN, CREATE_CHANNEL_USE_CASE_TOKEN, GET_ALL_CHANNELS_REPO_TOKEN, GET_ALL_CHANNELS_USE_CASE_TOKEN, GET_BASE_CHANNEL_USE_CASE_TOKEN, GET_CHANNEL_USE_CASE_TOKEN, GET_CHANNELS_USE_CASE_TOKEN, UPDATE_CHANNEL_IMAGES_USE_CASE (+5 more)
+Cohesion: 0.15
+Nodes (12): CHANNEL_REPO_TOKEN, GET_ALL_CHANNELS_REPO_TOKEN, GET_ALL_CHANNELS_USE_CASE_TOKEN, GET_BASE_CHANNEL_USE_CASE_TOKEN, GET_CHANNEL_USE_CASE_TOKEN, UPDATE_CHANNEL_IMAGES_USE_CASE, UPDATE_CHANNEL_STATUS_USE_CASE_TOKEN, ChannelOwnershipGuard (+4 more)
 
 ### Community 5 - "user-repository.impl.ts"
-Cohesion: 0.13
-Nodes (10): Advertiser, AdvertiserMapper, BaseUserMapper, UserMappers, MongoRepository, AdvertiserDiscriminatorUserDocument, BaseUserDocument, UserDiscriminatorUserDocument (+2 more)
+Cohesion: 0.11
+Nodes (11): IGetBaseUserUseCase, Advertiser, AdvertiserMapper, BaseUserMapper, UserMappers, MongoRepository, AdvertiserDiscriminatorUserDocument, BaseUserDocument (+3 more)
 
 ### Community 6 - "user.providers.ts"
-Cohesion: 0.12
-Nodes (25): CREATE_NORMAL_USER_PORT, PASSWORD_HASHER_PORT, UPDATE_USER_EMAIL_PORT, USER_REPOSITORY_PORT, CHECK_USER_EXISTS_REPO_TOKEN, CREATE_ADVERTISER_USE_CASE_TOKEN, CREATE_USER_USE_CASE_TOKEN, CREATE_USER_WITH_GOOGLE_AUTH_USE_CASE_TOKEN (+17 more)
+Cohesion: 0.15
+Nodes (20): CHECK_USER_EXISTS_REPO_TOKEN, CREATE_ADVERTISER_USE_CASE_TOKEN, CREATE_USER_USE_CASE_TOKEN, CREATE_USER_WITH_GOOGLE_AUTH_USE_CASE_TOKEN, GET_ALL_USERS_QUERY_IMPL_TOKEN, GET_ALL_USERS_USE_CASE_TOKEN, GET_BASE_USER_USE_CASE_TOKEN, GET_USER_PROFILE_USE_CASE_TOKEN (+12 more)
 
 ### Community 8 - "LIVESTATUS"
 Cohesion: 0.10
-Nodes (13): LIVESTATUS, CANCELLED, ENDED, LIVE, SCHEDULED, VISIBILITY, PRIVATE, PUBLIC (+5 more)
+Nodes (14): IDayLiveOutput, LIVESTATUS, CANCELLED, ENDED, LIVE, SCHEDULED, VISIBILITY, PRIVATE (+6 more)
 
 ### Community 9 - "signup.provider.ts"
 Cohesion: 0.13
-Nodes (22): ADMIN_SIGNIN_USE_CASE_TOKEN, AUTH_CACHED_USER_REPOSITORY_PORT_TOKEN, CONFIRM_SIGNUP_USE_CASE_TOKEN, GENERATE_OTP_USE_CASE_TOKEN, GENERATE_TOKEN_USE_CASE_TOKEN, MAIL_SERVICE_PORT_TOKEN, OTP_SERVICE_TOKEN, PASSWORD_HASHER_PORT_TOKEN (+14 more)
+Nodes (21): ADMIN_SIGNIN_USE_CASE_TOKEN, AUTH_CACHED_USER_REPOSITORY_PORT_TOKEN, CONFIRM_SIGNUP_USE_CASE_TOKEN, GENERATE_OTP_USE_CASE_TOKEN, GENERATE_TOKEN_USE_CASE_TOKEN, MAIL_SERVICE_PORT_TOKEN, OTP_SERVICE_TOKEN, PASSWORD_HASHER_PORT_TOKEN (+13 more)
 
 ### Community 10 - "RefreshToken"
 Cohesion: 0.10
 Nodes (5): RefreshTokenPort, RefreshToken, MonogodbRefreshTokenRepository, RefreshTokenDocument, RefreshTokenSchema
 
 ### Community 11 - "ILiveRepo"
-Cohesion: 0.09
-Nodes (9): IMonthlyLivesInput, IMonthlyLivesOutput, IMonthlyLivesUsecase, ICategoryChecker, ILiveRepo, MonthlyLivesUsecase, ScheduleLiveUseCase, IBaseRepositoryPort (+1 more)
+Cohesion: 0.15
+Nodes (3): IMonthlyLivesOutput, ILiveRepo, MonthlyLivesUsecase
 
-### Community 12 - "user/domain/index.ts"
-Cohesion: 0.10
-Nodes (9): GoogleAuthUseCaseOutPut, ResetPasswordUseCaseOutPut, IGetBaseUserOutput, UserRole, ADMIN, ADVERTISER, USER, GetUserProfileMapper (+1 more)
+### Community 12 - "UserRole"
+Cohesion: 0.07
+Nodes (18): GoogleAuthInPut, GoogleAuthUseCaseOutPut, IGoogleAuthUseCase, GoogleAuthUseCase, IGoogleAuthInput, GetAllUsersInput, IGetBaseUserOutput, ICreateUserWithGoogleAuthUseCase (+10 more)
 
 ### Community 13 - "Category"
 Cohesion: 0.09
-Nodes (6): ICategoryRepo, CreateCategoryUasecase, Category, Slug, CategoryMapper, CategoryRepositoryImplMonogoDB
+Nodes (4): Category, Slug, CategoryMapper, CategoryRepositoryImplMonogoDB
 
 ### Community 14 - "user.controller.ts"
-Cohesion: 0.17
-Nodes (8): Scopes(), AccessTokenGuard, ScopeGuard, ChannelResponseMappers, ROUTES, SUCCESS_MESSAGE, ResponseMessage(), STORAGE_SERVICE_PORT_TOKEN
+Cohesion: 0.08
+Nodes (18): GET_AUCTION_ANALYTICS_USECASE_TOKEN, SCOPE, ADMIN_DELETE, ADMIN_READ, ADMIN_WRITE, ADVERTISER_DELETE, ADVERTISER_READ, ADVERTISER_WRITE (+10 more)
 
 ### Community 15 - "channel-live.controller.ts"
-Cohesion: 0.09
-Nodes (20): GET_AUCTION_ANALYTICS_USECASE_TOKEN, advertiserAnalyticsProvider, CategoryModule, ChannelModule, ADVERTISER_SCHEDULED_LIVE_USE_CASE_TOKEN, CANCEL_SCHEDULED_LIVE_USE_CASE_TOKEN, DAY_LIVES_USE_CASE_TOKEN, GET_SCHEDULED_LIVE_USE_CASE_TOKEN (+12 more)
+Cohesion: 0.08
+Nodes (22): AnalyticsModule, advertiserAnalyticsProvider, AuthSecurityModule, CategoryModule, ChannelModule, IsChannelActiveGuard, ADVERTISER_SCHEDULED_LIVE_USE_CASE_TOKEN, CANCEL_SCHEDULED_LIVE_USE_CASE_TOKEN (+14 more)
 
 ### Community 16 - "UserController"
-Cohesion: 0.13
-Nodes (3): UserController, UpdateEmailDto, SocialLinksDto
+Cohesion: 0.18
+Nodes (4): Scopes(), UserController, UserResponseMapper, RequestWithUserInterface
 
 ### Community 17 - "main.ts"
-Cohesion: 0.13
-Nodes (5): AppModule, bootstrap(), AppError, AppExceptionFilter, GlobalExceptionFilter
+Cohesion: 0.11
+Nodes (6): AppModule, bootstrap(), AppError, UnauthorizedError, AppExceptionFilter, GlobalExceptionFilter
 
 ### Community 18 - "auth-security.module.ts"
-Cohesion: 0.20
-Nodes (6): BLACKLIST_TOKEN_CACKE, TOKEN_SERVICE, RefreshTokenGuard, ResetPasswordTokenGuard, tokenProviders, UnauthorizedError
+Cohesion: 0.17
+Nodes (5): BLACKLIST_TOKEN_CACKE, TOKEN_SERVICE, RefreshTokenGuard, ResetPasswordTokenGuard, tokenProviders
 
 ### Community 19 - "AccessTokenPayload"
-Cohesion: 0.17
-Nodes (9): ResetPasswordInput, JwtTokenService, AccessTokenPayload, JwtMeta, RefreshTokenPayload, ResetPasswordPayload, VerifiedAccessTokenPayload, VerifiedRefreshTokenPayload (+1 more)
+Cohesion: 0.14
+Nodes (9): TokenServicePort, JwtTokenService, AccessTokenPayload, JwtMeta, RefreshTokenPayload, ResetPasswordPayload, VerifiedAccessTokenPayload, VerifiedRefreshTokenPayload (+1 more)
+
+### Community 20 - "BaseUser"
+Cohesion: 0.08
+Nodes (4): IUserQuery, BaseUser, GetAllUsersRepository, GetAllUsersDto
 
 ### Community 21 - "User"
-Cohesion: 0.08
+Cohesion: 0.09
 Nodes (11): User, UserContentType, SAFE_MODE, UNRESTRICTED, UserSocialMediaType, FACEBOOK, INSTAGRAM, X (+3 more)
 
 ### Community 22 - "ref_nestjs_common"
-Cohesion: 0.14
-Nodes (7): CLOUDINARY_CLIENT, configureCloudinary(), getRequiredEnv(), IMAGE_FORMATS, ImageFormat, StoredCloudinaryAsset, MulterConfigService
+Cohesion: 0.10
+Nodes (8): CLOUDINARY_CLIENT, CloudinaryService, configureCloudinary(), getRequiredEnv(), IMAGE_FORMATS, ImageFormat, StoredCloudinaryAsset, MulterConfigService
 
-### Community 23 - "confirm-signup-user.usecase.ts"
-Cohesion: 0.07
-Nodes (24): GenerateOtpInput, SigninInput, ConfirmRegistrationInput, SignupAdvertiserInput, SignupNormalUserInput, SigninUseCaseOutPut, GenerateOtpUsecaseOutPut, IPasswordHasher (+16 more)
+### Community 23 - "generate-otp.usecase.ts"
+Cohesion: 0.11
+Nodes (16): SignupAdvertiserInput, SignupNormalUserInput, GenerateOtpUsecaseOutPut, IGenerateOtpUseCase, ISignupAdvertiserUseCase, ISignupNormalUserUseCase, GenerateOtpUseCase, SignupAdvertiserUseCase (+8 more)
 
-### Community 24 - "SCOPE"
-Cohesion: 0.13
-Nodes (12): SCOPE, ADMIN_DELETE, ADMIN_READ, ADMIN_WRITE, ADVERTISER_DELETE, ADVERTISER_READ, ADVERTISER_WRITE, USER_DELETE (+4 more)
+### Community 24 - "Email"
+Cohesion: 0.09
+Nodes (6): NodemailerService, ICheckUserExists, CreateAdvertiserWithGoogleAuthProps, Email, CheckUserExistsImplMongoRepository, NodemailerService
 
-### Community 25 - "update-channel-images.usecase.ts"
-Cohesion: 0.27
-Nodes (4): UpdateChannelImagesInput, UpdateChannelImagesOutput, IUpdateChannelImageUsecase, UpdateChannelImageUsecase
+### Community 25 - "channels/application/inputs/index.ts"
+Cohesion: 0.15
+Nodes (7): CreateChannelInput, UpdateChannelImagesInput, UpdateChannelImagesOutput, ICreateChannelUseCase, IUpdateChannelImageUsecase, CreateChannelUsecase, UpdateChannelImageUsecase
 
 ### Community 27 - "OtpPurpose"
-Cohesion: 0.07
-Nodes (15): VerifyResetPasswordOtpInput, VerifyOtpUseCaseOutput, IVerifyOtpUseCase, VerifyResetPasswordOtpUseCase, OtpPurpose, CHANGE_EMAIL, EMAIL_VERIFICATION, REGISTRATION (+7 more)
+Cohesion: 0.14
+Nodes (8): GenerateOtpInput, OtpPurpose, CHANGE_EMAIL, EMAIL_VERIFICATION, REGISTRATION, RESET_PASSWORD, SIGNIN, OtpState
 
 ### Community 28 - "get-all-categories.impl.ts"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (9): GetCategoriesInput, CategoriesOuput, CategoriesType, GetCategoriesOuput, Pagination, IGetCategoriesUsecase, ICategoriesQuery, GetCategoriesUsecase (+1 more)
 
-### Community 29 - "CHANNEL_STATUS"
+### Community 29 - "ref_nestjs_mongoose"
 Cohesion: 0.12
-Nodes (9): GetChannelOutPut, GetBaseChannelOutPut, IUpdateChannelStatusUseCase, ChannelProps, CHANNEL_STATUS, ACTIVE, BLOCKED, PENDING (+1 more)
+Nodes (11): GetChannelOutPut, GetBaseChannelOutPut, ChannelProps, CHANNEL_STATUS, ACTIVE, BLOCKED, PENDING, ChannelMapper (+3 more)
 
-### Community 30 - "get-auction-analytics.usecase.ts"
-Cohesion: 0.12
-Nodes (5): AdvertiserReponseMappers, IGetAuctionAnalyticsOutput, IGetAuctionAnalyticsUsecase, GetAuctionAnalyticsUsecase, AdvertiserAnalyticsController
+### Community 30 - "admin.channel.controller.ts"
+Cohesion: 0.13
+Nodes (10): AdvertiserReponseMappers, IGetAuctionAnalyticsOutput, IGetAuctionAnalyticsUsecase, GetAuctionAnalyticsUsecase, CREATE_CHANNEL_USE_CASE_TOKEN, GET_CHANNELS_USE_CASE_TOKEN, ChannelResponseMappers, ROUTES (+2 more)
 
 ### Community 32 - "auth.module.ts"
-Cohesion: 0.10
-Nodes (9): GOOGLE_AUTH_USE_CASE_TOKEN, GoogleAuthGuard, AUTH_REDIRECT_MAP, DEFAULT_REDIRECT, otpProviders, resetPasswordProviders, signupProvider, AuthSecurityModule (+1 more)
+Cohesion: 0.08
+Nodes (10): AuthModule, GoogleAuthGuard, GoogleStrategy, OAuthState, parseOAuthState(), infraProviders, otpProviders, resetPasswordProviders (+2 more)
 
-### Community 33 - "ref_nestjs_mongoose"
-Cohesion: 0.09
-Nodes (9): ChannelAnalytics, ChannelAnalyticsDocument, ChannelAnalyticsSchema, LiveAnalytics, LiveAnalyticsDocument, LiveAnalyticsSchema, ICheckUserExists, CheckUserExistsImplMongoRepository (+1 more)
+### Community 33 - "channel-analytics.schema.ts"
+Cohesion: 0.15
+Nodes (6): ChannelAnalytics, ChannelAnalyticsDocument, ChannelAnalyticsSchema, LiveAnalytics, LiveAnalyticsDocument, LiveAnalyticsSchema
 
 ### Community 34 - "SucceessResType"
-Cohesion: 0.30
-Nodes (4): UpdateAvatarUrlType, IUpdateUserAvatarUlrUsecase, UpdateUserAvatarUlrUsecase, SucceessResType
+Cohesion: 0.12
+Nodes (9): UpdateCategoryStatusInput, IUpdateCategoryStatusUsecase, UpdateCategoryStatusUsecase, UpdateAvatarUrlType, SocialLinksInput, IUpdateUserAvatarUlrUsecase, IUpdateUserSocialLinksUseCase, UpdateUserSocialLinksUseCase (+1 more)
 
 ### Community 35 - "live.repository.ts"
-Cohesion: 0.15
+Cohesion: 0.17
 Nodes (3): LiveMappers, LiveRepositoryMongooseImpl, LiveDocument
 
 ### Community 36 - "UpdateUserEmailInput"
-Cohesion: 0.16
-Nodes (6): UpdateUserEmailInput, SucceessOtpSend, IUpdateUserEmailRepo, IUpdateUserEmailUseCase, UpdateUserEmailMapper, UpdateUserEmailImplMonogoRepository
+Cohesion: 0.26
+Nodes (4): UpdateUserEmailInput, IUpdateUserEmailRepo, UpdateUserEmailMapper, UpdateUserEmailImplMonogoRepository
 
 ### Community 37 - "UpdateUserBasicInput"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (6): UpdateUserBasicInput, IUpdateUserBasicRepo, IUpdateUserBasicUseCase, UpdateUserBasicUseCase, UpdateUserBasicMapper, UpdateUserBasicImplMonogoRepository
 
 ### Community 38 - "LiveAnalytics"
@@ -284,95 +297,91 @@ Cohesion: 0.06
 Nodes (5): ChannelAnalytics, LiveAnalytics, AgeGroupMap, GenderMap, Sponsor
 
 ### Community 39 - ".googleCallBack"
-Cohesion: 0.16
-Nodes (3): GoogleAuthInPut, GoogleAuthController, RequestWithGoogle
+Cohesion: 0.13
+Nodes (5): GOOGLE_AUTH_USE_CASE_TOKEN, AUTH_REDIRECT_MAP, DEFAULT_REDIRECT, GoogleAuthController, RequestWithGoogle
 
 ### Community 40 - "CATEGORY_STATUS"
 Cohesion: 0.14
-Nodes (5): CATEGORY_STATUS, ACTIVE, BLOCKED, CreateCategoryDto, UpdateCategoryStatusDto
+Nodes (6): CATEGORY_STATUS, ACTIVE, BLOCKED, CategoryDocument, GetCategoriesDto, UpdateCategoryStatusDto
 
-### Community 42 - "category/application/ports/index.ts"
-Cohesion: 0.27
-Nodes (3): UpdateCategoryStatusInput, IUpdateCategoryStatusUsecase, UpdateCategoryStatusUsecase
+### Community 42 - "create-category.usecase.ts"
+Cohesion: 0.19
+Nodes (4): CreateCategoryInput, ICategoryRepo, ICreateCategoryUasecase, CreateCategoryUasecase
 
 ### Community 43 - "category.providers.ts"
-Cohesion: 0.18
-Nodes (9): CATEGORY_REPO_TOKEN, CREATE_CATEGORY_USE_CASE_TOKEN, GET_CATEGORIES_QUERY_TOKEN, GET_CATEGORIES_USE_CASE_TOKEN, UPDATE_CATEGORY_STATUS_USE_CASE_TOKEN, CategoryCheckerImpl, CategorySchema, categoryProviders (+1 more)
+Cohesion: 0.26
+Nodes (8): CATEGORY_REPO_TOKEN, CREATE_CATEGORY_USE_CASE_TOKEN, GET_CATEGORIES_QUERY_TOKEN, GET_CATEGORIES_USE_CASE_TOKEN, UPDATE_CATEGORY_STATUS_USE_CASE_TOKEN, CategoryCheckerImpl, CategorySchema, categoryProviders
 
 ### Community 44 - "AdvertiserScheduledLivesDto"
+Cohesion: 0.18
+Nodes (4): AdvertiserScheduledLivesDto, Order, ASC, DESC
+
+### Community 45 - "auth/application/output/index.ts"
 Cohesion: 0.12
-Nodes (9): AdvertiserScheduledLivesDto, SortBy, CATEGORY, CREATED_AT, TIME, TITLE, Order, ASC (+1 more)
+Nodes (8): SigninInput, ConfirmRegistrationInput, SigninUseCaseOutPut, IAdminSigninUseCase, IConfirmSignupUserUseCase, ISigninUseCase, ISignoutUseCase, ConfirmSignupUserUseCase
 
 ### Community 46 - "BadRequestError"
-Cohesion: 0.14
-Nodes (4): GetBaseUserUseCase, UserVerificationRule, Gender, BadRequestError
+Cohesion: 0.16
+Nodes (3): UserVerificationRule, Gender, BadRequestError
 
 ### Community 47 - "GetAllChannelsUseCaseInPut"
-Cohesion: 0.31
-Nodes (5): GetAllChannelsUseCaseInPut, GetAllChannelsUseCaseOutPut, IGetAllChannelsRepository, IGetAllChannelsUseCase, GetAllChannelsUseCase
+Cohesion: 0.21
+Nodes (6): GetAllChannelsUseCaseInPut, GetAllChannelsUseCaseOutPut, IGetAllChannelsRepository, IGetAllChannelsUseCase, GetAllChannelsUseCase, GetAllChannelsRepositoryImpl
 
-### Community 48 - "get-scheduled-lives.usecase.ts"
-Cohesion: 0.33
-Nodes (4): IGetScheduledLivesInput, IGetScheduledLivesOutput, IGetScheduledLivesUsecase, GetScheduledLivesUsecase
-
-### Community 49 - "create-user-with-google-auth.usecase.ts"
-Cohesion: 0.29
-Nodes (3): IGoogleAuthInput, ICreateUserWithGoogleAuthUseCase, CreateUserWithGoogleAuthUseCase
-
-### Community 50 - "get-schedule-lives.ts"
+### Community 48 - "shared/application/ports/index.ts"
 Cohesion: 0.12
-Nodes (7): ALLOWED_STATUS, AllowedStatus, GetScheduledLivesDto, SortBy, CREATED_AT, TIME, TITLE
+Nodes (8): GenerateOtpPort, IMailService, passwordHasherPort, ResendOtpInterface, SendOtpInterface, ResendOtpUsecae, SendOtpUseCase, BcryptPasswordHasherImpl
 
-### Community 51 - "live/application/outputs/index.ts"
-Cohesion: 0.12
-Nodes (8): IAdvertiserScheduledLivesInput, LiveResponseMappers, IAdvertiserScheduledLiveOutput, IScheduledLives, IGetScheduledLives, IAdvertiserScheduledLivesUsecase, AdvertiserScheduledLivesUsecase, IPagination
+### Community 49 - "reset-password.usecase.ts"
+Cohesion: 0.17
+Nodes (10): ResetPasswordInput, ResetPasswordUseCaseOutPut, IResetPasswordUseCase, ITokenBlackListUseCase, ResetPasswordUseCase, TOKEN_TYPE, ACCESS_TOKEN, REFRESH_TOKEN (+2 more)
 
-### Community 52 - "Password"
-Cohesion: 0.14
-Nodes (4): BcryptPasswordHasherImpl, Password, passwordHasherPort, BcryptPasswordHasherImpl
-
-### Community 53 - ".resetPassword"
-Cohesion: 0.13
-Nodes (3): IVerifyResetPasswordOtpUseCase, ResetPasswordController, VerifyResetPasswordOtpDto
+### Community 51 - "get-scheduled-lives.usecase.ts"
+Cohesion: 0.16
+Nodes (8): IGetScheduledLivesInput, LiveResponseMappers, IScheduledLives, IGetScheduledLives, IGetScheduledLivesOutput, IGetScheduledLivesUsecase, GetScheduledLivesUsecase, IPagination
 
 ### Community 55 - "auth/presentation/dto/index.ts"
 Cohesion: 0.12
-Nodes (3): IdDto, SigninDto, SignupAdvertiserUserDto
+Nodes (3): IdDto, ResetPasswordDto, SignupAdvertiserUserDto
+
+### Community 56 - "otp/verify-otp.usecase.ts"
+Cohesion: 0.21
+Nodes (5): VerifyOtpUseCaseOutput, IVerifyOtpUseCase, VerifyOtpUseCase, VerifyOtpInput, OtpPolicy
+
+### Community 57 - ".refreshToken"
+Cohesion: 0.14
+Nodes (3): IRefreshAccessTokenUseCase, RefreshAccessTokenUseCase, RefreshTokenController
 
 ### Community 59 - "PaymentGateway"
 Cohesion: 0.15
-Nodes (7): PaymentGateway, RAZORPAY, STRIPE, PaymentStatus, PENDING, RestorePaymentProps, PaymentModel
+Nodes (8): PaymentGateway, RAZORPAY, STRIPE, PaymentStatus, PENDING, RestorePaymentProps, PaymentModel, PaymentSchema
 
 ### Community 60 - "ChannelLiveController"
-Cohesion: 0.16
-Nodes (3): ScheduleLiveInput, IScheduleLiveUseCase, ChannelLiveController
+Cohesion: 0.18
+Nodes (3): ChannelLiveController, DayLivesQueryDto, MonthlyLivesQueryDto
 
-### Community 62 - "channels/application/output/index.ts"
-Cohesion: 0.29
-Nodes (4): GetChannelsInput, GetChannelsOutput, IGetChannelsUseCase, GetChannelsUsecase
+### Community 61 - "shared/domain/index.ts"
+Cohesion: 0.22
+Nodes (4): VerifyResetPasswordOtpInput, IVerifyResetPasswordOtpUseCase, VerifyResetPasswordOtpUseCase, UniqueIdService
 
-### Community 63 - "channel.repository.ts"
-Cohesion: 0.11
-Nodes (9): ChannelFilterParams, PaginatedChannelsResult, ChannelMapper, ChannelRepository, IFilter, GetAllChannelsRepositoryImpl, ChannelDocument, ChannelModel (+1 more)
+### Community 62 - "IChannelRepo"
+Cohesion: 0.15
+Nodes (5): GetChannelsInput, GetChannelsOutput, IChannelRepo, IGetChannelsUseCase, GetChannelsUsecase
 
-### Community 64 - "IChannelRepo"
-Cohesion: 0.12
-Nodes (5): CreateChannelInput, ICreateChannelUseCase, IChannelRepo, UpdateChannelStatusUseCase, CreateChannelUsecase
+### Community 63 - "ChannelRepository"
+Cohesion: 0.19
+Nodes (3): ChannelFilterParams, PaginatedChannelsResult, ChannelRepository
 
 ### Community 65 - "create-payment.usecase.ts"
 Cohesion: 0.17
 Nodes (6): ICreatePaymentInput, PaymentResponseMapper, ICreatePaymentOutput, ICreatePaymentUsecase, IPaymentRepo, CreatePaymentUsecase
 
 ### Community 66 - "IMailService"
-Cohesion: 0.08
-Nodes (8): ResendOtpUseCaseOutPut, IMailService, IOtpService, IResendOtpUseCase, ResendOtpUseCase, NodemailerService, OtpGenerator, GenerateOtpImplCrypto
-
-### Community 67 - "CategoryController"
-Cohesion: 0.13
-Nodes (4): CreateCategoryInput, ICreateCategoryUasecase, CategoryController, GetCategoriesDto
+Cohesion: 0.14
+Nodes (8): ResendOtpUseCaseOutPut, IMailService, IOtpService, IPasswordHasher, IResendOtpUseCase, ResendOtpUseCase, OtpGenerator, ICacheBaseRepo
 
 ### Community 68 - "channels/application/inputs/index.ts"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (6): GetChannelInput, IGetChannelUseCase, IGetBaseChannelUseCase, GetChannelUseCase, GetBaseChannelUseCase, ChannelController
 
 ### Community 69 - "Payment"
@@ -380,80 +389,92 @@ Cohesion: 0.14
 Nodes (4): Payment, PaymentMapper, PaymentRepositoryMongooseImpl, PaymentDocument
 
 ### Community 70 - "live/application/inputs/index.ts"
-Cohesion: 0.15
-Nodes (7): ICancelScheduledLiveInput, IDayLivesInput, IDayLiveOutput, ICancelScheduledLiveUsecase, IDayLivesUsecase, CancelScheduledLiveUsecase, DayLivesUsecase
+Cohesion: 0.09
+Nodes (10): ICancelScheduledLiveInput, IDayLivesInput, IMonthlyLivesInput, ScheduleLiveInput, ICancelScheduledLiveUsecase, IDayLivesUsecase, IMonthlyLivesUsecase, IScheduleLiveUseCase (+2 more)
 
-### Community 71 - "user/application/inputs/index.ts"
-Cohesion: 0.13
-Nodes (7): GetAllUsersInput, IGetAllUsersUseCase, IUserQuery, GetAllUsersUseCase, normalizeGetUsersQuery(), GetAllUsersRepository, GetAllUsersDto
+### Community 71 - "advertiser-scheduled-lives.usecase.ts"
+Cohesion: 0.29
+Nodes (4): IAdvertiserScheduledLivesInput, IAdvertiserScheduledLiveOutput, IAdvertiserScheduledLivesUsecase, AdvertiserScheduledLivesUsecase
 
-### Community 72 - "app.module.ts"
-Cohesion: 0.10
-Nodes (7): AnalyticsModule, AuthModule, PaymentsModule, RESPONSE_MESSAGE, MongoDatabaseModule, Response, TransformResponseInterceptor
+### Community 72 - "transform-response.intercepotors.ts"
+Cohesion: 0.20
+Nodes (3): RESPONSE_MESSAGE, Response, TransformResponseInterceptor
 
-### Community 73 - "IStorageService"
-Cohesion: 0.15
-Nodes (3): UserChannelController, UserResponseMapper, IStorageService
+### Community 73 - ".getChannels"
+Cohesion: 0.09
+Nodes (3): UserChannelController, CreateChannelDto, GetChannelsQueryDto
 
-### Community 75 - "active-user.guard.ts"
-Cohesion: 0.13
-Nodes (9): IsChannelActiveGuard, AppForbiddenException, ErrorCode, ACCESS_DENIED, CHANNEL_BLOCKED, USER_NOT_EXISTS, USER_SUSPENDED, ActiveUserGuard (+1 more)
+### Community 75 - "ErrorCode"
+Cohesion: 0.29
+Nodes (5): ErrorCode, ACCESS_DENIED, CHANNEL_BLOCKED, USER_NOT_EXISTS, USER_SUSPENDED
 
 ### Community 76 - "VerifyOtpInput"
-Cohesion: 0.33
-Nodes (4): IVerifyOtpEmailUpdateUseCase, VerifyOtpEmailUpdateUseCase, VerifyOtpInput, VerifyOtpInterface
+Cohesion: 0.27
+Nodes (4): IVerifyOtpEmailUpdateUseCase, VerifyOtpEmailUpdateUseCase, VerifyOtpInterface, VerifyOtpUseCase
 
-### Community 78 - "update-user-social-links.usecase.ts"
-Cohesion: 0.26
-Nodes (3): SocialLinksInput, IUpdateUserSocialLinksUseCase, UpdateUserSocialLinksUseCase
+### Community 78 - ".execute"
+Cohesion: 0.22
+Nodes (3): ICategoryChecker, ILiveQueue, ScheduleLiveUseCase
+
+### Community 82 - "UpdateBasicDto"
+Cohesion: 0.13
+Nodes (3): UpdateBasicDto, UpdateEmailDto, SocialLinksDto
 
 ### Community 83 - "shared.provoder.ts"
-Cohesion: 0.21
-Nodes (9): CACHE_BASE_REPO_PORT, GENERATE_OTP_INTERFACE, MAIL_SERVICE_PORT_TOKEN, PASSWORD_HASHER_PORT, RESEND_OTP_USE_CASE, SEND_OTP_USE_CASE, VERIFY_OTP_USE_CASE, sharedProvider (+1 more)
-
-### Community 88 - "live.worker.queue.ts"
-Cohesion: 0.29
-Nodes (4): LOG_CONTEXT, REDIS_CLIENT, redisProvider, CHACHE_REPO_TOKEN
+Cohesion: 0.20
+Nodes (9): CACHE_BASE_REPO_PORT, GENERATE_OTP_INTERFACE, MAIL_SERVICE_PORT_TOKEN, PASSWORD_HASHER_PORT, RESEND_OTP_USE_CASE, SEND_OTP_USE_CASE, VERIFY_OTP_USE_CASE, GenerateOtpImplCrypto (+1 more)
 
 ### Community 89 - "OtpVerificationDto"
-Cohesion: 0.17
-Nodes (3): OtpController, ResendOtpDto, OtpVerificationDto
+Cohesion: 0.19
+Nodes (3): OtpController, GenerateOtpDto, OtpVerificationDto
 
 ### Community 91 - "payment.providers.ts"
 Cohesion: 0.21
-Nodes (4): CREATE_PAYMENT_USE_CASE_TOKEN, PAYMENT_REPOSITORY_TOKEN, PaymentSchema, paymentProviders
+Nodes (3): CREATE_PAYMENT_USE_CASE_TOKEN, PAYMENT_REPOSITORY_TOKEN, paymentProviders
 
-### Community 93 - "FileLogger"
-Cohesion: 0.15
-Nodes (3): FileLogger, LoggerModule, LOGGER_TOKEN
+### Community 95 - "ref_nestjs_common"
+Cohesion: 0.09
+Nodes (9): LIVE_QUEUE_TOKEN, PaymentsModule, HealthController, REDIS_CLIENT, redisProvider, RedisService, CHACHE_REPO_TOKEN, MongoDatabaseModule (+1 more)
 
 ### Community 98 - "UserStatus"
-Cohesion: 0.20
+Cohesion: 0.22
 Nodes (5): UserStatus, ACTIVE, DELETED, SUSPENDED, UpdateUserStatusDto
 
-### Community 99 - "google.strategy.ts"
-Cohesion: 0.25
-Nodes (3): GoogleStrategy, OAuthState, parseOAuthState()
+### Community 102 - "update-user-email.usecase.port.ts"
+Cohesion: 0.40
+Nodes (3): SucceessOtpSend, IUpdateUserEmailUseCase, UpdateUserEmailUseCase
+
+### Community 106 - "SortBy"
+Cohesion: 0.40
+Nodes (5): SortBy, CATEGORY, CREATED_AT, TIME, TITLE
+
+### Community 107 - "USER_REPOSITORY_PORT"
+Cohesion: 0.40
+Nodes (4): CREATE_NORMAL_USER_PORT, PASSWORD_HASHER_PORT, UPDATE_USER_EMAIL_PORT, USER_REPOSITORY_PORT
+
+### Community 110 - "SortBy"
+Cohesion: 0.50
+Nodes (4): SortBy, CREATED_AT, TIME, TITLE
 
 ## Knowledge Gaps
-- **63 isolated node(s):** `RAZORPAY`, `STRIPE`, `PENDING`, `CREATE`, `REVOKE` (+58 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 539 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **34 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **63 isolated node(s):** `CREATE`, `REVOKE`, `ADMIN`, `ADVERTISER`, `USER` (+58 more)
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 541 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **40 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Live` connect `Live` to `ILogger`, `live.repository.ts`, `live/application/inputs/index.ts`, `LIVESTATUS`, `ILiveRepo`, `get-scheduled-lives.usecase.ts`, `live/application/outputs/index.ts`, `Time`, `.execute`, `get-auction-analytics.usecase.ts`?**
+- **Why does `BadRequestError` connect `BadRequestError` to `user/domain/index.ts`, `UserGender`, `channel.module.ts`, `user-repository.impl.ts`, `ILiveRepo`, `Category`, `main.ts`, `BaseUser`, `User`, `Email`, `channels/application/inputs/index.ts`, `OtpPurpose`, `admin.channel.controller.ts`, `.execute`, `SucceessResType`, `create-category.usecase.ts`, `reset-password.usecase.ts`, `Password`, `otp/verify-otp.usecase.ts`, `update-channel-status.usecase.ts`, `IMailService`, `channels/application/inputs/index.ts`, `live/application/inputs/index.ts`, `.execute`, `.log`, `AppForbiddenException`?**
   _High betweenness centrality (0.087) - this node is a cross-community bridge._
-- **What connects `RAZORPAY`, `STRIPE`, `PENDING` to the rest of the system?**
+- **What connects `CREATE`, `REVOKE`, `ADMIN` to the rest of the system?**
   _63 weakly-connected nodes found - possible missing edges._
 - **Should `ILogger` be split into smaller, more focused modules?**
-  _Cohesion score 0.08340649692712906 - nodes in this community are weakly interconnected._
-- **Why does `BadRequestError` connect `BadRequestError` to `ILogger`, `Email`, `UserGender`, `channel.module.ts`, `user-repository.impl.ts`, `ILiveRepo`, `Category`, `main.ts`, `BaseUser`, `User`, `CHANNEL_STATUS`, `get-auction-analytics.usecase.ts`, `.execute`, `SucceessResType`, `category/application/ports/index.ts`, `Password`, `.execute`, `IChannelRepo`, `IMailService`, `channels/application/inputs/index.ts`, `live/application/inputs/index.ts`, `active-user.guard.ts`, `update-user-social-links.usecase.ts`, `.execute`?**
-  _High betweenness centrality (0.083) - this node is a cross-community bridge._
-- **Should `Email` be split into smaller, more focused modules?**
-  _Cohesion score 0.06390977443609022 - nodes in this community are weakly interconnected._
-- **Why does `ILogger` connect `ILogger` to `Email`, `IMailService`, `SucceessResType`, `modules_user_domain_index_userstatus`, `user.providers.ts`, `LiveQueueWorker`, `signup.provider.ts`, `ILiveRepo`, `active-user.guard.ts`, `BadRequestError`, `channel-live.controller.ts`, `shared.provoder.ts`, `.execute`, `confirm-signup-user.usecase.ts`, `live.worker.queue.ts`, `FileLogger`, `.execute`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
-- **Should `RedisAuthCachedUserRepository` be split into smaller, more focused modules?**
-  _Cohesion score 0.14619883040935672 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12121212121212122 - nodes in this community are weakly interconnected._
+- **Why does `Live` connect `Live` to `user/domain/index.ts`, `live.repository.ts`, `live/application/inputs/index.ts`, `advertiser-scheduled-lives.usecase.ts`, `LIVESTATUS`, `ILiveRepo`, `.execute`, `get-scheduled-lives.usecase.ts`, `Time`, `admin.channel.controller.ts`?**
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
+- **Should `user/domain/index.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.12142857142857143 - nodes in this community are weakly interconnected._
+- **Why does `Channel` connect `Channel` to `update-channel-status.usecase.ts`, `channels/application/inputs/index.ts`, `GetAllChannelsUseCaseInPut`, `.getAllChannels`, `admin.channel.controller.ts`, `channels/application/inputs/index.ts`, `ref_nestjs_mongoose`, `IChannelRepo`, `ChannelRepository`?**
+  _High betweenness centrality (0.054) - this node is a cross-community bridge._
+- **Should `UserGender` be split into smaller, more focused modules?**
+  _Cohesion score 0.1173054587688734 - nodes in this community are weakly interconnected._

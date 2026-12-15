@@ -33,11 +33,11 @@ export class PaymentController {
     private readonly _createPaymentUsecase: ICreatePaymentUsecase,
   ) {}
 
-  @Post()
+  @Post(ROUTES.PAYMENTS.TOP_UP)
   @HttpCode(HttpStatus.CREATED)
   @Scopes(SCOPE.USER_WRITE)
-  @ResponseMessage(SUCCESS_MESSAGE.PAYMENT_CREATED_SUCCESSFULLY)
-  async createPayment(
+  @ResponseMessage(SUCCESS_MESSAGE.WALLET_TOP_UP_CREATED_SUCCESSFULLY)
+  async topUpWallet(
     @Req() req: RequestWithUserInterface,
     @Body() body: CreatePaymentDto,
   ) {

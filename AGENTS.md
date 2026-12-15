@@ -100,7 +100,7 @@ All paths below are relative to `/api`; combine decorator paths/constants in the
 - Channel routes: base channel lookup, channel create/list, and admin list/detail/status operations. User routes use access-token/scope guards; channel activity/ownership checks apply to relevant routes.
 - Live routes: channel live scheduling, month/day queries, scheduled-live lookup/cancellation; advertiser scheduled-live list. Routes use access-token, active-user, scope, and/or channel-active checks according to controller.
 - Advertiser analytics: auction analytics endpoint; access-token, active-user, and scope guards.
-- `payments`: `POST` creates a pending payment; access-token, active-user, and scope (`USER:WRITE`) guards.
+- `payments`: `POST payments/top-up` creates a pending payment for a wallet top-up (no wallet is credited yet); access-token, active-user, and scope (`USER:WRITE`) guards.
 
 Before changing authorization, inspect both the controller and the actual guard implementation. Do not trust route comments alone. Keep response-message decorators/constants aligned with public response behavior.
 

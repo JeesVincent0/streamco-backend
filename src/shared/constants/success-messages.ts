@@ -20,7 +20,7 @@ export const SUCCESS_MESSAGE = {
     'Scheduled live status changed successfully',
 
   // FOR PAYMENTS
-  PAYMENT_CREATED_SUCCESSFULLY: 'Payment created successfully',
+  WALLET_TOP_UP_CREATED_SUCCESSFULLY: 'Wallet top-up created successfully',
 
   // ANALYTICS
   AUCTION_ANALYTICS_DATA_FETCHED_SUCCESSFULLY:

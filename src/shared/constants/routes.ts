@@ -34,6 +34,7 @@ export const ROUTES = {
   // FOR PAYMENTS
   PAYMENTS: {
     ROOT: 'payments',
+    TOP_UP: 'top-up',
   },
 
   LIVES: {
