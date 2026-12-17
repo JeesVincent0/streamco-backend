@@ -7,6 +7,8 @@ export interface RestorePaymentProps {
   amount: Amount;
   paymentGateway: PaymentGateway;
   status: PaymentStatus;
+  gatewayOrderId?: string;
+  gatewayPaymentId?: string;
   createdAt: Date;
   updatedAt: Date;
 }

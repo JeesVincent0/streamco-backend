@@ -13,6 +13,11 @@ export const ERROR_MESSAGES = {
   // FOR PAYMENTS
   INVALID_PAYMENT_AMOUNT:
     'Payment amount must be a positive whole number in paisa',
+  PAYMENT_NOT_FOUND: 'Payment not found',
+  PAYMENT_VERIFICATION_FAILED: 'Payment could not be verified',
+  PAYMENT_COULD_NOT_START: 'Could not start the payment, try again',
+  UNSUPPORTED_PAYMENT_GATEWAY: 'Unsupported payment gateway',
+  INVALID_WEBHOOK_SIGNATURE: 'Invalid webhook signature',
 
   // FOR CHANNEL MODULE
   CHANNEL_BLOCKED: 'Channel blocked',

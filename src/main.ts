@@ -11,7 +11,18 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     logger: ['error', 'warn', 'debug'],
   });
-  app.use(json({ limit: '50mb' }));
+  app.use(
+    json({
+      limit: '50mb',
+      // Webhook signatures are checked against the exact bytes received,
+      // so keep the raw body for the payment webhook routes.
+      verify: (req: Request & { rawBody?: Buffer }, _res, buf: Buffer) => {
+        if (req.originalUrl?.startsWith('/api/payments/webhooks/')) {
+          req.rawBody = buf;
+        }
+      },
+    }),
+  );
   app.use(urlencoded({ extended: true, limit: '50mb' }));
 
   const logger = app.get(FileLogger);

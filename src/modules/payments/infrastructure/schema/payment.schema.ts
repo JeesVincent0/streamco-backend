@@ -22,6 +22,14 @@ export class PaymentModel {
   @Prop({ type: String, enum: PaymentStatus, required: true })
   status!: PaymentStatus;
 
+  /** Razorpay order ID or Stripe PaymentIntent ID */
+  @Prop({ type: String })
+  gatewayOrderId?: string;
+
+  /** Razorpay payment ID or Stripe charge ID, set when the payment succeeds */
+  @Prop({ type: String })
+  gatewayPaymentId?: string;
+
   @Prop({ type: Date, required: true })
   createdAt!: Date;
 
@@ -30,3 +38,12 @@ export class PaymentModel {
 }
 
 export const PaymentSchema = SchemaFactory.createForClass(PaymentModel);
+
+// Webhooks find a payment by the gateway's order ID.
+PaymentSchema.index(
+  { paymentGateway: 1, gatewayOrderId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { gatewayOrderId: { $type: 'string' } },
+  },
+);

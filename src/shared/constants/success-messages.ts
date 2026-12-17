@@ -21,6 +21,11 @@ export const SUCCESS_MESSAGE = {
 
   // FOR PAYMENTS
   WALLET_TOP_UP_CREATED_SUCCESSFULLY: 'Wallet top-up created successfully',
+  PAYMENT_STATUS_CHECKED_SUCCESSFULLY: 'Payment status checked successfully',
+  WEBHOOK_RECEIVED_SUCCESSFULLY: 'Webhook received successfully',
+
+  // FOR WALLET
+  WALLET_FETCHED_SUCCESSFULLY: 'Wallet fetched successfully',
 
   // ANALYTICS
   AUCTION_ANALYTICS_DATA_FETCHED_SUCCESSFULLY:

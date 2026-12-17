@@ -9,7 +9,7 @@ This guide describes the repository as it exists today. Keep it current when mod
 - Persistence uses MongoDB/Mongoose. Redis supports cache/token blacklist behavior and BullMQ jobs. Mail, password hashing, OAuth, and media storage integrate through Nodemailer, bcrypt, Passport/Google, and Cloudinary.
 - Main product areas currently implemented: authentication/security, user profiles/admin user operations, categories, channels, scheduled live streams, and advertiser analytics.
 - `README.md` describes several unimplemented or differently named modules (such as ads, auctions, admin, livestream). Treat the actual `src/modules/` tree as authoritative. Analytics exists, but a complete bid/auction feature module is not present in this repository snapshot.
-- No test files were found under the configured source test patterns during this repository review.
+- Unit tests exist only for the payments module (`src/modules/payments/test/`).
 
 ## Project layout
 
@@ -25,7 +25,8 @@ src/
     channels/                   Channel domain and user/admin APIs
     live/                       Scheduling, calendar queries, cancellation queue
     analytics/                  Advertiser-facing scheduled-live analytics
-    payments/                   Payment records (created as PENDING)
+    payments/                   Wallet top-ups: Razorpay/Stripe, verify, webhooks, expiry queue
+    wallet/                     Wallet balance and the credit-once port used by payments
   shared/
     application/                Cross-module use cases, ports, tokens
     constants/                  Route, error, success, and logging constants
@@ -52,7 +53,7 @@ Each feature module generally follows a ports-and-adapters / clean architecture 
 - All HTTP routes receive the global `/api` prefix. Health check is `GET /api/health/redis`.
 - `TransformResponseInterceptor` is registered globally through `APP_INTERCEPTOR`, but only wraps responses for handlers that carry the `@ResponseMessage(...)` metadata. The wrapper shape is `{ status: 'success', message, data? }`.
 - `AppExceptionFilter` catches `AppError` and emits `{ statusCode, message, data }`. Other Nest exceptions are left to Nest's standard handling. `GlobalExceptionFilter` exists but is not the filter registered by `main.ts`.
-- Root module imports `ConfigModule` globally, Mongo, logger, then auth, user, category, channels, live, analytics, and payments modules.
+- Root module imports `ConfigModule` globally, Mongo, logger, then auth, user, category, channels, live, analytics, payments, and wallet modules.
 - `@/*` is a TypeScript path alias for `src/*` (configured in `tsconfig.json`).
 
 ## Feature/module responsibilities
@@ -87,7 +88,18 @@ Currently exposes advertiser auction analytics via `AdvertiserAnalyticsControlle
 
 ### `payments`
 
-Owns the payment entity, `PaymentGateway`/`PaymentStatus` enums, `Amount` value object (positive integer, in paisa), and the `payments` collection. `CreatePaymentUsecase` only stores a `PENDING` record for the signed-in user; no gateway (Razorpay/Stripe) is called yet. Add new gateways in `payments/domain/enums/payment-gateway.enum.ts`.
+Owns the payment entity (`PENDING`, `SUCCESS`, `CANCELLED`), the `PaymentGateway` enum, the `Amount` value object (positive integer, in paisa), and the `payments` collection (with `gatewayOrderId` and `gatewayPaymentId`).
+
+- Gateways implement `IPaymentGateway` (`application/ports/out/payment-gateway.port.ts`): `RazorpayGateway` and `StripeGateway` in `infrastructure/adapters/`. `PaymentGatewayResolver` maps enum value to class; use cases never branch on the gateway. To add a gateway: enum value, adapter class, one entry in the resolver factory in `providers/payment.providers.ts`.
+- `CreatePaymentUsecase` saves `PENDING`, creates the gateway order, saves its ID, and schedules the 30-minute expiry job. If the gateway fails it saves `CANCELLED` and returns 400.
+- `VerifyPaymentUsecase` (Razorpay signature check, Stripe status fetch), `HandlePaymentWebhookUsecase`, and `ExpirePaymentUsecase` all finish through `CompletePaymentUsecase`, which credits the wallet via `IWalletCreditPort` (idempotent by payment ID), then `markSucceeded` (atomic, any status except `SUCCESS`), then removes the expiry job. Never credit the wallet anywhere else.
+- Expiry uses BullMQ queue `payment-queue`, job `expire-payment`, job ID `expire-<paymentId>`, data `{ paymentId }`, 5 attempts with exponential backoff. Keep producer (`BullMQPaymentQueue`) and worker (`PaymentQueueWorker`) in sync.
+- Webhook routes have no auth guards; they verify the gateway signature against the raw body, which `main.ts` keeps only for `/api/payments/webhooks/*`.
+- Unit tests live in `payments/test/` (excluded from the build).
+
+### `wallet`
+
+Owns the `Wallet` entity (balance in paisa) and the `wallets` collection (unique `userId`). `GET wallet` returns the signed-in user's balance. The balance changes only through `WalletRepositoryMongooseImpl.creditOnce`, one atomic `updateOne` with `$inc` + `$push` into `creditedPaymentIds`, filtered on the payment ID not being in that list (upsert creates the wallet; a duplicate-key error means "already credited"). `WalletCreditAdapter` implements the payments module's `IWalletCreditPort` and is exported as `WALLET_CREDIT_PORT_TOKEN`.
 
 ## API and authorization map
 
@@ -100,7 +112,8 @@ All paths below are relative to `/api`; combine decorator paths/constants in the
 - Channel routes: base channel lookup, channel create/list, and admin list/detail/status operations. User routes use access-token/scope guards; channel activity/ownership checks apply to relevant routes.
 - Live routes: channel live scheduling, month/day queries, scheduled-live lookup/cancellation; advertiser scheduled-live list. Routes use access-token, active-user, scope, and/or channel-active checks according to controller.
 - Advertiser analytics: auction analytics endpoint; access-token, active-user, and scope guards.
-- `payments`: `POST payments/top-up` creates a pending payment for a wallet top-up (no wallet is credited yet); access-token, active-user, and scope (`USER:WRITE`) guards.
+- `payments`: `POST payments/top-up` starts a top-up and returns the gateway order; `POST payments/verify` confirms it after checkout. Both use access-token, active-user, and scope (`USER:WRITE`) guards. `POST payments/webhooks/razorpay` and `POST payments/webhooks/stripe` are public and checked by gateway signature.
+- `wallet`: `GET wallet` returns the balance; access-token, active-user, and scope (`USER:READ`) guards.
 
 Before changing authorization, inspect both the controller and the actual guard implementation. Do not trust route comments alone. Keep response-message decorators/constants aligned with public response behavior.
 
@@ -135,6 +148,7 @@ There is no checked-in environment example or centralized schema/validation for 
 - `NODEMAILER_USER`, `NODEMAILER_PASS`
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
 - OTP policy settings: `MAX_VERIFICATION_COUNT`, `MAX_OTP_GENERATE_COUNT`, `RESEND_AFTER`
+- Payments (read through `ConfigService` on first use, so the app starts without them): `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`
 
 Names above reflect the code and may contain legacy spellings (for example `RESET_PSSWORD_TOKEN_SECRET_KEY`). Do not silently rename a setting without updating all consumers and deployment configuration. Never commit real credentials. If adding configuration, prefer centralized typed/validated config rather than adding more scattered unchecked environment reads.
 
@@ -165,7 +179,7 @@ npm run test:e2e
 - `npm run build` runs `nest build`.
 - `npm run lint` runs ESLint with `--fix`, so it modifies files. Review the resulting diff before accepting it.
 - `npm run format` also writes formatting changes.
-- Jest is configured with `rootDir: src`, `*.spec.ts`, and `ts-jest`. The package declares test scripts, but no tests were present in this repository snapshot at review time.
+- Jest is configured with `rootDir: src`, `*.spec.ts`, `ts-jest`, and a `@/` path mapping. Unit tests exist for the payments module (`src/modules/payments/test/`); import `describe`/`it`/`expect`/`jest` from `@jest/globals`, because `tsconfig.json` does not load Jest's global types.
 - Do not claim tests or runtime checks passed unless they were actually run and their result was observed.
 
 ## Change workflow for coding agents
@@ -185,5 +199,5 @@ npm run test:e2e
 - Environment access is split between `ConfigService` and direct `process.env` reads, and required settings are not centrally validated.
 - There are duplicate shared/auth implementations for some OTP, mail, and password-hashing concerns; inspect module wiring before changing one.
 - `GlobalExceptionFilter` exists but is not registered at bootstrap; do not assume it defines current API error formatting.
-- No test suite was found in the source tree at review time, despite Jest scripts and dependencies being configured.
+- Test coverage is limited to the payments module's unit tests.
 

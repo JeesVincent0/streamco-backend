@@ -10,7 +10,8 @@ One file per module, matching `src/modules/`. Read this page first: it covers th
 | [channels](channels.md) | Create and read channels; admin channel management | [src/modules/channels](../../src/modules/channels) |
 | [live](live.md) | Schedule lives, calendar, cancel; advertiser live list | [src/modules/live](../../src/modules/live) |
 | [analytics](analytics.md) | Auction analytics for advertisers | [src/modules/analytics](../../src/modules/analytics) |
-| [payments](payments.md) | Wallet top-up | [src/modules/payments](../../src/modules/payments) |
+| [payments](payments.md) | Wallet top-up with Razorpay or Stripe, verify, webhooks | [src/modules/payments](../../src/modules/payments) |
+| [wallet](wallet.md) | Wallet balance | [src/modules/wallet](../../src/modules/wallet) |
 | [health](health.md) | Redis health check | [src/shared/health](../../src/shared/health) |
 
 `src/modules/auth-security` has no endpoints. It provides the tokens, guards and scopes described under [Authentication](#authentication) and [Authorization](#authorization).
@@ -61,6 +62,10 @@ One file per module, matching `src/modules/`. Read this page first: it covers th
 | GET | `/api/advertiser/scheduled-live` | Active user | [live](live.md#get-apiadvertiserscheduled-live) |
 | GET | `/api/advertiser/scheduled-live/:id/auction-analytics` | Active user | [analytics](analytics.md#get-apiadvertiserscheduled-liveidauction-analytics) |
 | POST | `/api/payments/top-up` | Active user | [payments](payments.md#post-apipaymentstop-up) |
+| POST | `/api/payments/verify` | Active user | [payments](payments.md#post-apipaymentsverify) |
+| POST | `/api/payments/webhooks/razorpay` | Called by Razorpay | [payments](payments.md#post-apipaymentswebhooksrazorpay) |
+| POST | `/api/payments/webhooks/stripe` | Called by Stripe | [payments](payments.md#post-apipaymentswebhooksstripe) |
+| GET | `/api/wallet` | Active user | [wallet](wallet.md#get-apiwallet) |
 | GET | `/api/health/redis` | Public | [health](health.md#get-apihealthredis) |
 
 ## Basics
@@ -265,7 +270,7 @@ These errors can happen on any protected endpoint, so the module pages do not re
 | Live status | `SCHEDULED` `LIVE` `ENDED` `CANCELLED` |
 | Live visibility | `PUBLIC` `PRIVATE` `UNLISTED` |
 | Payment gateway | `RAZORPAY` `STRIPE` |
-| Payment status | `PENDING` |
+| Payment status | `PENDING` `SUCCESS` `CANCELLED` |
 
 ## For backend developers
 

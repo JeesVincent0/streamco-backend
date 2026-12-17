@@ -35,6 +35,14 @@ export const ROUTES = {
   PAYMENTS: {
     ROOT: 'payments',
     TOP_UP: 'top-up',
+    VERIFY: 'verify',
+    WEBHOOK_RAZORPAY: 'webhooks/razorpay',
+    WEBHOOK_STRIPE: 'webhooks/stripe',
+  },
+
+  // FOR WALLET
+  WALLET: {
+    ROOT: 'wallet',
   },
 
   LIVES: {

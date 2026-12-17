@@ -10,6 +10,8 @@ export class PaymentMapper {
       amount: entity.amount.getValue(),
       paymentGateway: entity.paymentGateway,
       status: entity.status,
+      gatewayOrderId: entity.gatewayOrderId,
+      gatewayPaymentId: entity.gatewayPaymentId,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
     };
@@ -22,6 +24,8 @@ export class PaymentMapper {
       amount: Amount.create(doc.amount),
       paymentGateway: doc.paymentGateway,
       status: doc.status,
+      gatewayOrderId: doc.gatewayOrderId ?? undefined,
+      gatewayPaymentId: doc.gatewayPaymentId ?? undefined,
       createdAt: doc.createdAt,
       updatedAt: doc.updatedAt,
     });
