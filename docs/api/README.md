@@ -12,6 +12,7 @@ One file per module, matching `src/modules/`. Read this page first: it covers th
 | [analytics](analytics.md) | Auction analytics for advertisers | [src/modules/analytics](../../src/modules/analytics) |
 | [payments](payments.md) | Wallet top-up with Razorpay or Stripe, verify, transaction history, webhooks | [src/modules/payments](../../src/modules/payments) |
 | [wallet](wallet.md) | Wallet balance | [src/modules/wallet](../../src/modules/wallet) |
+| [ledger](ledger.md) | Double-entry money records; no endpoints | [src/modules/ledger](../../src/modules/ledger) |
 | [health](health.md) | Redis health check | [src/shared/health](../../src/shared/health) |
 
 `src/modules/auth-security` has no endpoints. It provides the tokens, guards and scopes described under [Authentication](#authentication) and [Authorization](#authorization).

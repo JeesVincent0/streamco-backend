@@ -145,6 +145,7 @@ In decorated classes, import injected interfaces with `import type` (or inline `
 | Categories | `CATEGORY_REPO_TOKEN` | `@/modules/category/application/token` | `CategoryModule` |
 | Lives | `LIVE_REPOSITORY_TOKEN` | `@/modules/live/application/tokens` | `LiveModule` |
 | Credit a wallet once | `WALLET_CREDIT_PORT_TOKEN` | `@/modules/payments/application/tokens` | `WalletModule` |
+| Record a money movement, read a ledger balance | `POST_LEDGER_TRANSACTION_USE_CASE_TOKEN`, `GET_LEDGER_ACCOUNT_BALANCE_USE_CASE_TOKEN` | `@/modules/ledger/application/tokens` | `LedgerModule` |
 | File storage | `STORAGE_SERVICE_PORT_TOKEN` | `@/shared/infrastructure/storage/token` | `StorageModule` |
 | OTP send/verify/resend | `SEND_OTP_USE_CASE`, `VERIFY_OTP_USE_CASE`, `RESEND_OTP_USE_CASE` | `@/shared/application/tokens` | `SharedModule` |
 | Logger | `LOGGER_TOKEN`, `ILogger` | `@/shared/logger` | none (global) |
@@ -163,7 +164,7 @@ When module A needs a narrow check from module B, A declares the port and token,
 ### Data facts
 
 - `Channel.channelId` is the public handle; `Channel.id` is the UUID. `Live.channelId` refers to the handle; `Live.categoryId` refers to `Category.id`.
-- Model names: `User` (discriminators `USER`, `ADVERTISER` on `role`), `RefreshToken`, `Categories`, `Channel`, `Live`, `Payment`, `Wallet`. `$lookup` uses collection names (`channels`, `categories`).
+- Model names: `User` (discriminators `USER`, `ADVERTISER` on `role`), `RefreshToken`, `Categories`, `Channel`, `Live`, `Payment`, `Wallet`, `LedgerAccount`, `LedgerTransaction`, `LedgerEntry`. `$lookup` uses collection names (`channels`, `categories`).
 - The user repository's `save()` matches by **email**, not id, and rejects `ADMIN`. Change emails through `UPDATE_USER_EMAIL_PORT`.
 - `save()` rewrites the whole entity (last write wins) and there are no transactions anywhere. For balances, counters or anything concurrent, add a repository method with an atomic conditional update (`$inc` with a guard in the filter) and a unique idempotency key instead of read-modify-save.
 

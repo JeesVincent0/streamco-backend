@@ -10,6 +10,7 @@ import { CategoryModule } from './modules/category/category.module';
 import { HealthController } from './shared/health/health.controller';
 import { TransformResponseInterceptor } from './shared/interceptors';
 import { WalletModule } from './modules/wallet/wallet.module';
+import { LedgerModule } from './modules/ledger/ledger.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { MongoDatabaseModule } from '@/shared/infrastructure/database/mongo/mongo.module';
@@ -30,6 +31,7 @@ import { MongoDatabaseModule } from '@/shared/infrastructure/database/mongo/mong
     AnalyticsModule,
     PaymentsModule,
     WalletModule,
+    LedgerModule,
   ],
   controllers: [HealthController],
   providers: [

@@ -27,6 +27,7 @@ src/
     analytics/                  Advertiser-facing scheduled-live analytics
     payments/                   Wallet top-ups: Razorpay/Stripe, verify, webhooks, expiry queue
     wallet/                     Wallet balance and the credit-once port used by payments
+    ledger/                     Double-entry ledger: accounts, transactions, entries; seeds shared accounts at startup
   shared/
     application/                Cross-module use cases, ports, tokens
     constants/                  Route, error, success, and logging constants
@@ -100,6 +101,18 @@ Owns the payment entity (`PENDING`, `SUCCESS`, `CANCELLED`), the `PaymentGateway
 ### `wallet`
 
 Owns the `Wallet` entity (balance in paisa) and the `wallets` collection (unique `userId`). `GET wallet` returns the signed-in user's balance. The balance changes only through `WalletRepositoryMongooseImpl.creditOnce`, one atomic `updateOne` with `$inc` + `$push` into `creditedPaymentIds`, filtered on the payment ID not being in that list (upsert creates the wallet; a duplicate-key error means "already credited"). `WalletCreditAdapter` implements the payments module's `IWalletCreditPort` and is exported as `WALLET_CREDIT_PORT_TOKEN`.
+
+### `ledger`
+
+Double-entry ledger with three collections: `ledger_accounts` (unique `code`, e.g. `PLATFORM:RAZORPAY`), `ledger_transactions` (unique `idempotencyKey`, `status` `PENDING`/`POSTED`, `totalAmount`) and `ledger_entries` (append-only, `direction` `DEBIT`/`CREDIT`, `amount` in paisa, ID `<transactionId>:<position>`). It has no HTTP endpoints.
+
+- Convention: `DEBIT` = money leaves the account, `CREDIT` = money enters it. Balance = credits - debits, worked out from entries of `POSTED` transactions; it is never stored.
+- `LedgerTransaction.create()` enforces the rules (two or more entries, positive whole amounts, debits = credits) and throws `LedgerRuleError` (a 500: the ledger is only called by our own code).
+- `PostLedgerTransactionUsecase` (exported as `POST_LEDGER_TRANSACTION_USE_CASE_TOKEN`) takes entries by account `code`. No Mongo transactions, so it writes in a fixed order: transaction `PENDING` via atomic upsert on `idempotencyKey`, then entries via insert-only upserts, then `POSTED`. Repeating the same key finishes a half-written transaction or does nothing; the same key with a different type, reference or amount throws.
+- `GetLedgerAccountBalanceUsecase` is exported as `GET_LEDGER_ACCOUNT_BALANCE_USE_CASE_TOKEN`.
+- Shared accounts are listed in `ledger/domain/constants/system-ledger-accounts.ts` (`PLATFORM:RAZORPAY`, `PLATFORM:STRIPE`, `PLATFORM:COMMISSION`). `SystemLedgerAccountsBootstrap` (`OnApplicationBootstrap`) creates any that are missing with an atomic `$setOnInsert` upsert on `code` and leaves existing ones untouched; if it fails, startup fails. To add one, add an entry to that list.
+- Not done yet: per-user and per-channel accounts (planned to be created at the first money movement) and any calls from payments, wallet or auctions.
+- Unit tests live in `ledger/test/` (excluded from the build).
 
 ## API and authorization map
 
@@ -200,4 +213,5 @@ npm run test:e2e
 - There are duplicate shared/auth implementations for some OTP, mail, and password-hashing concerns; inspect module wiring before changing one.
 - `GlobalExceptionFilter` exists but is not registered at bootstrap; do not assume it defines current API error formatting.
 - Test coverage is limited to the payments module's unit tests.
+
 

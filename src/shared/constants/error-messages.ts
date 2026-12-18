@@ -19,6 +19,16 @@ export const ERROR_MESSAGES = {
   UNSUPPORTED_PAYMENT_GATEWAY: 'Unsupported payment gateway',
   INVALID_WEBHOOK_SIGNATURE: 'Invalid webhook signature',
 
+  // FOR LEDGER (internal rules; these reach the client only as a 500)
+  LEDGER_AMOUNT_INVALID:
+    'Ledger amount must be a positive whole number in paisa',
+  LEDGER_TOO_FEW_ENTRIES: 'A ledger transaction needs at least two entries',
+  LEDGER_TRANSACTION_NOT_BALANCED:
+    'Ledger transaction is not balanced: total debits must equal total credits',
+  LEDGER_ACCOUNT_NOT_FOUND: 'Ledger account not found',
+  LEDGER_IDEMPOTENCY_CONFLICT:
+    'This idempotency key was already used for a different ledger transaction',
+
   // FOR CHANNEL MODULE
   CHANNEL_BLOCKED: 'Channel blocked',
   PERMISSION_DENIED: 'Permission denied',
