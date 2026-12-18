@@ -17,11 +17,18 @@ The balance is read with [`GET /api/wallet`](wallet.md#get-apiwallet).
 1. The frontend calls **top-up** with the amount and gateway.
 2. The server saves a `PENDING` payment, creates a Razorpay order or a Stripe PaymentIntent, saves its ID, and adds a 30-minute expiry job to the queue.
 3. The frontend opens the gateway's checkout with the data in `checkout`.
-4. After checkout, the frontend calls **verify**. If the gateway confirms the payment, the wallet is credited, the payment becomes `SUCCESS`, and the expiry job is removed.
+4. After checkout, the frontend calls **verify**. If the gateway confirms the payment, it is recorded in the [ledger](ledger.md), the wallet is credited, the payment becomes `SUCCESS`, and the expiry job is removed.
 5. The gateway also calls our **webhook**. It is the backup when verify never arrives (closed tab, lost network).
 6. If the payment is still `PENDING` after 30 minutes, the expiry job asks the gateway once more. Paid: credit it. Not paid: `CANCELLED`.
 
-Verify, both webhooks and the expiry job all finish a payment through `CompletePaymentUsecase`. The wallet credit is keyed by the payment ID, so a payment is never added twice, whichever of them runs first, or if they run together.
+Verify, both webhooks and the expiry job all finish a payment through `CompletePaymentUsecase`, in this order:
+
+1. **Ledger:** one `WALLET_TOP_UP` transaction, gateway account (`PLATFORM:RAZORPAY` or `PLATFORM:STRIPE`) debited, the user's `USER:<userId>:WALLET` account credited. Idempotency key `wallet-top-up:<paymentId>`.
+2. **Wallet:** the balance goes up, keyed by the payment ID.
+3. **Payment:** status becomes `SUCCESS`.
+4. **Queue:** the expiry job is removed.
+
+Every step is keyed by the payment ID, so a payment is never recorded or added twice, whichever of them runs first, or if they run together. If a step fails, the later steps don't run, the payment stays as it was, and the next call (a webhook retry or the expiry job) skips the finished steps and does the rest. If the ledger step fails, the wallet is not credited.
 
 A `CANCELLED` payment can still become `SUCCESS` if a late webhook proves the money was taken.
 
@@ -305,6 +312,7 @@ If the gateway can't be reached, the job is retried up to 5 times with exponenti
 | Gateways and resolver | [adapters/](../../src/modules/payments/infrastructure/adapters) |
 | Expiry queue | [queue/](../../src/modules/payments/infrastructure/queue) |
 | Wallet credit port | [wallet-credit.port.ts](../../src/modules/payments/application/ports/out/wallet-credit.port.ts), implemented in the [wallet module](wallet.md) |
+| Ledger port | [wallet-top-up-ledger.port.ts](../../src/modules/payments/application/ports/out/wallet-top-up-ledger.port.ts), implemented in the [ledger module](ledger.md) |
 | Statuses and gateways | [enums/](../../src/modules/payments/domain/enums) |
 | Amount rules | [amount.vo.ts](../../src/modules/payments/domain/value-objects/amount.vo.ts) |
 | Tests | [test/](../../src/modules/payments/test) |

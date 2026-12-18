@@ -93,7 +93,7 @@ Owns the payment entity (`PENDING`, `SUCCESS`, `CANCELLED`), the `PaymentGateway
 
 - Gateways implement `IPaymentGateway` (`application/ports/out/payment-gateway.port.ts`): `RazorpayGateway` and `StripeGateway` in `infrastructure/adapters/`. `PaymentGatewayResolver` maps enum value to class; use cases never branch on the gateway. To add a gateway: enum value, adapter class, one entry in the resolver factory in `providers/payment.providers.ts`.
 - `CreatePaymentUsecase` saves `PENDING`, creates the gateway order, saves its ID, and schedules the 30-minute expiry job. If the gateway fails it saves `CANCELLED` and returns 400.
-- `VerifyPaymentUsecase` (Razorpay signature check, Stripe status fetch), `HandlePaymentWebhookUsecase`, and `ExpirePaymentUsecase` all finish through `CompletePaymentUsecase`, which credits the wallet via `IWalletCreditPort` (idempotent by payment ID), then `markSucceeded` (atomic, any status except `SUCCESS`), then removes the expiry job. Never credit the wallet anywhere else.
+- `VerifyPaymentUsecase` (Razorpay signature check, Stripe status fetch), `HandlePaymentWebhookUsecase`, and `ExpirePaymentUsecase` all finish through `CompletePaymentUsecase`, which records the top-up in the ledger via `IWalletTopUpLedgerPort` (idempotency key `wallet-top-up:<paymentId>`), then credits the wallet via `IWalletCreditPort` (idempotent by payment ID), then `markSucceeded` (atomic, any status except `SUCCESS`), then removes the expiry job. Each step is safe to repeat; a failed step stops the later ones. Never credit the wallet anywhere else.
 - Expiry uses BullMQ queue `payment-queue`, job `expire-payment`, job ID `expire-<paymentId>`, data `{ paymentId }`, 5 attempts with exponential backoff. Keep producer (`BullMQPaymentQueue`) and worker (`PaymentQueueWorker`) in sync.
 - Webhook routes have no auth guards; they verify the gateway signature against the raw body, which `main.ts` keeps only for `/api/payments/webhooks/*`.
 - Unit tests live in `payments/test/` (excluded from the build).
@@ -111,7 +111,9 @@ Double-entry ledger with three collections: `ledger_accounts` (unique `code`, e.
 - `PostLedgerTransactionUsecase` (exported as `POST_LEDGER_TRANSACTION_USE_CASE_TOKEN`) takes entries by account `code`. No Mongo transactions, so it writes in a fixed order: transaction `PENDING` via atomic upsert on `idempotencyKey`, then entries via insert-only upserts, then `POSTED`. Repeating the same key finishes a half-written transaction or does nothing; the same key with a different type, reference or amount throws.
 - `GetLedgerAccountBalanceUsecase` is exported as `GET_LEDGER_ACCOUNT_BALANCE_USE_CASE_TOKEN`.
 - Shared accounts are listed in `ledger/domain/constants/system-ledger-accounts.ts` (`PLATFORM:RAZORPAY`, `PLATFORM:STRIPE`, `PLATFORM:COMMISSION`). `SystemLedgerAccountsBootstrap` (`OnApplicationBootstrap`) creates any that are missing with an atomic `$setOnInsert` upsert on `code` and leaves existing ones untouched; if it fails, startup fails. To add one, add an entry to that list.
-- Not done yet: per-user and per-channel accounts (planned to be created at the first money movement) and any calls from payments, wallet or auctions.
+- User wallet accounts (`USER:<userId>:WALLET`, `USER_WALLET`, `ownerType` `USER`) are created at the first money movement by `RecordWalletTopUpUsecase`, not at signup.
+- Top-ups: `WalletTopUpLedgerAdapter` implements payments' `IWalletTopUpLedgerPort` (exported as `WALLET_TOP_UP_LEDGER_PORT_TOKEN`), maps the gateway to `PLATFORM:RAZORPAY`/`PLATFORM:STRIPE`, and calls `RecordWalletTopUpUsecase`: debit gateway, credit user wallet.
+- Not done yet: reserved-money and channel accounts, auctions, the 90/10 split, and a backfill of top-ups made before the ledger existed.
 - Unit tests live in `ledger/test/` (excluded from the build).
 
 ## API and authorization map

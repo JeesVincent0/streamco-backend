@@ -2,6 +2,7 @@ import {
   IPaymentRepo,
   IWalletCreditPort,
   IPaymentExpiryQueue,
+  IWalletTopUpLedgerPort,
   ICompletePaymentUsecase,
 } from '../ports';
 
@@ -13,11 +14,16 @@ import { LOG_EVENTS } from '@/shared/constants/log-events.constants';
 /**
  * The one place a payment becomes SUCCESS and the wallet gets money.
  * Verify, webhooks and the expiry job all call this, so they can run at the
- * same time, or more than once, without crediting the wallet twice.
+ * same time, or more than once, without recording or crediting twice.
+ *
+ * Order: ledger, then wallet, then payment status. Each step is safe to
+ * repeat, so if the server stops between two steps, the next call (a
+ * webhook retry or the expiry job) skips what is done and finishes the rest.
  */
 export class CompletePaymentUsecase implements ICompletePaymentUsecase {
   constructor(
     private readonly _paymentRepo: IPaymentRepo,
+    private readonly _topUpLedger: IWalletTopUpLedgerPort,
     private readonly _walletCredit: IWalletCreditPort,
     private readonly _expiryQueue: IPaymentExpiryQueue,
     private readonly _logger: ILogger,
@@ -44,21 +50,30 @@ export class CompletePaymentUsecase implements ICompletePaymentUsecase {
       return { completed: false };
     }
 
-    // 1. Credit the wallet. Keyed by payment ID, so a repeat does nothing.
+    // 1. Record the money movement in the ledger: gateway account out, the
+    //    user's wallet account in. Keyed by payment ID, recorded only once.
+    //    If it fails, nothing else happens and the payment stays as it is.
+    await this._topUpLedger.recordTopUp({
+      paymentId: payment.id,
+      userId: payment.userId,
+      amount: payment.amount.getValue(),
+      gateway: payment.paymentGateway,
+    });
+
+    // 2. Credit the wallet. Keyed by payment ID, so a repeat does nothing.
     const credited = await this._walletCredit.creditOnce({
       userId: payment.userId,
       amount: payment.amount.getValue(),
       paymentId: payment.id,
     });
 
-    // 2. Mark the payment SUCCESS. If we crash between 1 and 2, the next
-    //    call (webhook retry, expiry job) skips 1 and finishes 2.
+    // 3. Mark the payment SUCCESS.
     const marked = await this._paymentRepo.markSucceeded(
       payment.id,
       gatewayPaymentId,
     );
 
-    // 3. The 30-minute job is no longer needed.
+    // 4. The 30-minute job is no longer needed.
     await this._expiryQueue.cancelExpiry(payment.id);
 
     if (!credited && !marked) {

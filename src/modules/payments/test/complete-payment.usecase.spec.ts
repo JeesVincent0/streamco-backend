@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/unbound-method -- expect(mock.fn) is the normal Jest pattern */
 import { describe, expect, it } from '@jest/globals';
-import { PaymentStatus } from '../domain/enums';
+import { PaymentGateway, PaymentStatus } from '../domain/enums';
 import { CompletePaymentUsecase } from '../application/usecase';
 import {
   makePayment,
   mockQueue,
   mockRepo,
+  mockLedger,
   mockWallet,
   silentLogger,
 } from './payment-test-helpers';
@@ -13,15 +14,17 @@ import {
 describe('CompletePaymentUsecase', () => {
   const setup = () => {
     const repo = mockRepo();
+    const ledger = mockLedger();
     const wallet = mockWallet();
     const queue = mockQueue();
     const usecase = new CompletePaymentUsecase(
       repo,
+      ledger,
       wallet,
       queue,
       silentLogger(),
     );
-    return { repo, wallet, queue, usecase };
+    return { repo, ledger, wallet, queue, usecase };
   };
 
   it('credits the wallet, marks SUCCESS and removes the expiry job', async () => {
@@ -110,5 +113,66 @@ describe('CompletePaymentUsecase', () => {
     expect(result).toEqual({ completed: false });
     expect(wallet.creditOnce).not.toHaveBeenCalled();
     expect(repo.markSucceeded).not.toHaveBeenCalled();
+  });
+  it('records the top-up in the ledger before crediting the wallet', async () => {
+    const { ledger, wallet, usecase } = setup();
+    const order: string[] = [];
+    ledger.recordTopUp.mockImplementation(() => {
+      order.push('ledger');
+      return Promise.resolve();
+    });
+    wallet.creditOnce.mockImplementation(() => {
+      order.push('wallet');
+      return Promise.resolve(true);
+    });
+
+    await usecase.execute({
+      payment: makePayment(),
+      gatewayPaymentId: 'pay_abc',
+      source: 'verify',
+    });
+
+    expect(ledger.recordTopUp).toHaveBeenCalledWith({
+      paymentId: 'pay-1',
+      userId: 'user-1',
+      amount: 50000,
+      gateway: PaymentGateway.RAZORPAY,
+    });
+    expect(order).toEqual(['ledger', 'wallet']);
+  });
+
+  it('changes nothing else when the ledger fails, so a retry can finish it', async () => {
+    const { ledger, wallet, repo, queue, usecase } = setup();
+    ledger.recordTopUp.mockRejectedValue(new Error('db down'));
+
+    await expect(
+      usecase.execute({
+        payment: makePayment(),
+        gatewayPaymentId: 'pay_abc',
+        source: 'webhook',
+      }),
+    ).rejects.toThrow('db down');
+
+    expect(wallet.creditOnce).not.toHaveBeenCalled();
+    expect(repo.markSucceeded).not.toHaveBeenCalled();
+    expect(queue.cancelExpiry).not.toHaveBeenCalled();
+  });
+
+  it('does not touch the ledger for an amount mismatch or an already SUCCESS payment', async () => {
+    const { ledger, usecase } = setup();
+
+    await usecase.execute({
+      payment: makePayment(),
+      gatewayPaymentId: 'pay_abc',
+      paidAmount: 1,
+      source: 'webhook',
+    });
+    await usecase.execute({
+      payment: makePayment({ status: PaymentStatus.SUCCESS }),
+      gatewayPaymentId: 'pay_abc',
+      source: 'webhook',
+    });
+
+    expect(ledger.recordTopUp).not.toHaveBeenCalled();
   });
 });

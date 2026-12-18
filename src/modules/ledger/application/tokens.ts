@@ -15,3 +15,6 @@ export const GET_LEDGER_ACCOUNT_BALANCE_USE_CASE_TOKEN = Symbol(
 export const ENSURE_SYSTEM_LEDGER_ACCOUNTS_USE_CASE_TOKEN = Symbol(
   'IEnsureSystemLedgerAccountsUsecase',
 );
+export const RECORD_WALLET_TOP_UP_USE_CASE_TOKEN = Symbol(
+  'IRecordWalletTopUpUsecase',
+);

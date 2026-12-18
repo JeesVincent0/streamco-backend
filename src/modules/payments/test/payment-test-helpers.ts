@@ -7,6 +7,7 @@ import {
   IPaymentRepo,
   IPaymentGateway,
   IWalletCreditPort,
+  IWalletTopUpLedgerPort,
   IPaymentExpiryQueue,
   IPaymentGatewayResolver,
   ICompletePaymentUsecase,
@@ -57,6 +58,12 @@ export const mockWallet = (): jest.Mocked<IWalletCreditPort> => ({
   creditOnce: jest
     .fn<IWalletCreditPort['creditOnce']>()
     .mockResolvedValue(true),
+});
+
+export const mockLedger = (): jest.Mocked<IWalletTopUpLedgerPort> => ({
+  recordTopUp: jest
+    .fn<IWalletTopUpLedgerPort['recordTopUp']>()
+    .mockResolvedValue(undefined),
 });
 
 export const mockQueue = (): jest.Mocked<IPaymentExpiryQueue> => ({

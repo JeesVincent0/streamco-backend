@@ -1,6 +1,7 @@
 import {
   PAYMENT_REPOSITORY_TOKEN,
   WALLET_CREDIT_PORT_TOKEN,
+  WALLET_TOP_UP_LEDGER_PORT_TOKEN,
   PAYMENT_EXPIRY_QUEUE_TOKEN,
   CREATE_PAYMENT_USE_CASE_TOKEN,
   VERIFY_PAYMENT_USE_CASE_TOKEN,
@@ -15,6 +16,7 @@ import {
   IPaymentRepo,
   IWalletCreditPort,
   IPaymentExpiryQueue,
+  IWalletTopUpLedgerPort,
   IPaymentGatewayResolver,
   ICompletePaymentUsecase,
 } from '../application/ports';
@@ -72,12 +74,14 @@ export const paymentProviders: Provider[] = [
     provide: COMPLETE_PAYMENT_USE_CASE_TOKEN,
     useFactory: (
       paymentRepo: IPaymentRepo,
+      topUpLedger: IWalletTopUpLedgerPort,
       walletCredit: IWalletCreditPort,
       expiryQueue: IPaymentExpiryQueue,
       logger: ILogger,
     ) => {
       return new CompletePaymentUsecase(
         paymentRepo,
+        topUpLedger,
         walletCredit,
         expiryQueue,
         logger,
@@ -85,6 +89,7 @@ export const paymentProviders: Provider[] = [
     },
     inject: [
       PAYMENT_REPOSITORY_TOKEN,
+      WALLET_TOP_UP_LEDGER_PORT_TOKEN,
       WALLET_CREDIT_PORT_TOKEN,
       PAYMENT_EXPIRY_QUEUE_TOKEN,
       LOGGER_TOKEN,

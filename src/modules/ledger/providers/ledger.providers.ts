@@ -5,18 +5,21 @@ import {
   POST_LEDGER_TRANSACTION_USE_CASE_TOKEN,
   GET_LEDGER_ACCOUNT_BALANCE_USE_CASE_TOKEN,
   ENSURE_SYSTEM_LEDGER_ACCOUNTS_USE_CASE_TOKEN,
+  RECORD_WALLET_TOP_UP_USE_CASE_TOKEN,
 } from '../application/tokens';
 
 import {
   ILedgerEntryRepo,
   ILedgerAccountRepo,
   ILedgerTransactionRepo,
+  IPostLedgerTransactionUsecase,
 } from '../application/ports';
 
 import {
   PostLedgerTransactionUsecase,
   GetLedgerAccountBalanceUsecase,
   EnsureSystemLedgerAccountsUsecase,
+  RecordWalletTopUpUsecase,
 } from '../application/usecase';
 
 import {
@@ -28,6 +31,8 @@ import {
 import { Provider } from '@nestjs/common';
 import { ILogger, LOGGER_TOKEN } from '@/shared/logger';
 import { SystemLedgerAccountsBootstrap } from '../infrastructure/bootstrap';
+import { WalletTopUpLedgerAdapter } from '../infrastructure/adapters';
+import { WALLET_TOP_UP_LEDGER_PORT_TOKEN } from '@/modules/payments/application/tokens';
 
 export const ledgerProviders: Provider[] = [
   // Use cases
@@ -71,6 +76,28 @@ export const ledgerProviders: Provider[] = [
       return new EnsureSystemLedgerAccountsUsecase(accountRepo, logger);
     },
     inject: [LEDGER_ACCOUNT_REPOSITORY_TOKEN, LOGGER_TOKEN],
+  },
+
+  {
+    provide: RECORD_WALLET_TOP_UP_USE_CASE_TOKEN,
+    useFactory: (
+      accountRepo: ILedgerAccountRepo,
+      postTransaction: IPostLedgerTransactionUsecase,
+      logger: ILogger,
+    ) => {
+      return new RecordWalletTopUpUsecase(accountRepo, postTransaction, logger);
+    },
+    inject: [
+      LEDGER_ACCOUNT_REPOSITORY_TOKEN,
+      POST_LEDGER_TRANSACTION_USE_CASE_TOKEN,
+      LOGGER_TOKEN,
+    ],
+  },
+
+  // Port used by the payments module
+  {
+    provide: WALLET_TOP_UP_LEDGER_PORT_TOKEN,
+    useClass: WalletTopUpLedgerAdapter,
   },
 
   // Repositories

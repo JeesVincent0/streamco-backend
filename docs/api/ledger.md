@@ -25,7 +25,7 @@ All amounts are in **paisa** (₹500 is `50000`), and the currency is `INR`.
 
 ## Example: a ₹500 top-up through Razorpay
 
-This shows the format. Top-ups are not written to the ledger yet.
+Every successful top-up is written like this (see [payments](payments.md#the-flow)).
 
 | Transaction | Account | Direction | Amount |
 | --- | --- | --- | --- |
@@ -51,7 +51,19 @@ Each check is one atomic database step on the unique `code`, so two servers star
 
 To add a shared account, add one line to [system-ledger-accounts.ts](../../src/modules/ledger/domain/constants/system-ledger-accounts.ts). It is created on the next startup.
 
-Per-user and per-channel accounts are not built yet. The plan is to create each one the first time money moves for that user or channel.
+## Personal accounts
+
+| Code | Type | Owner | Created |
+| --- | --- | --- | --- |
+| `USER:<userId>:WALLET` | `USER_WALLET` | `ownerType: USER`, `ownerId: <userId>` | The first time money moves for that user (their first successful top-up), with the same atomic "create if missing" step |
+
+They are not created at signup, so users who signed up before the ledger existed also get one. Reserved-money and channel accounts are not built yet.
+
+Top-ups made before the ledger existed are not in it, so for those users the ledger balance is lower than the wallet balance.
+
+## Top-ups
+
+`CompletePaymentUsecase` in payments calls `IWalletTopUpLedgerPort.recordTopUp({ paymentId, userId, amount, gateway })`. The ledger's `WalletTopUpLedgerAdapter` implements it: it picks the gateway account, and `RecordWalletTopUpUsecase` creates the user's wallet account if needed and posts the transaction with the key `wallet-top-up:<paymentId>`.
 
 ## Using the ledger from another module
 
@@ -103,6 +115,7 @@ The ledger is only called by server code, so a broken rule is a bug. It throws `
 | Rules (balance check, entry IDs) | [ledger-transaction.entity.ts](../../src/modules/ledger/domain/entity/ledger-transaction.entity.ts) |
 | Shared account list | [system-ledger-accounts.ts](../../src/modules/ledger/domain/constants/system-ledger-accounts.ts) |
 | Use cases | [usecase/](../../src/modules/ledger/application/usecase) |
+| Top-up recording | [record-wallet-top-up.usecase.ts](../../src/modules/ledger/application/usecase/record-wallet-top-up.usecase.ts), [wallet-top-up-ledger.adapter.ts](../../src/modules/ledger/infrastructure/adapters/wallet-top-up-ledger.adapter.ts) |
 | Startup setup | [system-ledger-accounts.bootstrap.ts](../../src/modules/ledger/infrastructure/bootstrap/system-ledger-accounts.bootstrap.ts) |
 | Repositories | [repository/](../../src/modules/ledger/infrastructure/repository) |
 | Schemas | [schema/](../../src/modules/ledger/infrastructure/schema) |

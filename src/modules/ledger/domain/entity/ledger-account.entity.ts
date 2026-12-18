@@ -1,5 +1,9 @@
 import { UniqueIdService } from '@/shared/domain';
-import { LEDGER_CURRENCY, SystemLedgerAccountDefinition } from '../constants';
+import {
+  LEDGER_CURRENCY,
+  userWalletAccountCode,
+  SystemLedgerAccountDefinition,
+} from '../constants';
 import { LedgerAccountType, LedgerOwnerType } from '../enums';
 import { RestoreLedgerAccountProps } from '../interfaces';
 
@@ -32,6 +36,23 @@ export class LedgerAccount {
       definition.name,
       LEDGER_CURRENCY,
       new Date(),
+    );
+  }
+
+  /**
+   * A user's wallet account. Created the first time money moves for that
+   * user, not at signup, so users who signed up earlier also get one.
+   */
+  public static createUserWallet(userId: string): LedgerAccount {
+    return new LedgerAccount(
+      UniqueIdService.generate(),
+      userWalletAccountCode(userId),
+      LedgerAccountType.USER_WALLET,
+      LedgerOwnerType.USER,
+      'User wallet',
+      LEDGER_CURRENCY,
+      new Date(),
+      userId,
     );
   }
 

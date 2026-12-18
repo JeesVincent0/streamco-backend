@@ -17,3 +17,6 @@ export const PAYMENT_EXPIRY_QUEUE_TOKEN = Symbol('IPaymentExpiryQueue');
 
 /** Implemented and exported by the wallet module. */
 export const WALLET_CREDIT_PORT_TOKEN = Symbol('IWalletCreditPort');
+
+/** Implemented and exported by the ledger module. */
+export const WALLET_TOP_UP_LEDGER_PORT_TOKEN = Symbol('IWalletTopUpLedgerPort');

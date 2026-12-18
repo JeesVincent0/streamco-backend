@@ -10,6 +10,7 @@ import {
   POST_LEDGER_TRANSACTION_USE_CASE_TOKEN,
   GET_LEDGER_ACCOUNT_BALANCE_USE_CASE_TOKEN,
 } from './application/tokens';
+import { WALLET_TOP_UP_LEDGER_PORT_TOKEN } from '../payments/application/tokens';
 
 /**
  * Double-entry ledger: accounts, transactions and entries.
@@ -25,6 +26,7 @@ import {
   ],
   providers: [...ledgerProviders],
   exports: [
+    WALLET_TOP_UP_LEDGER_PORT_TOKEN,
     POST_LEDGER_TRANSACTION_USE_CASE_TOKEN,
     GET_LEDGER_ACCOUNT_BALANCE_USE_CASE_TOKEN,
   ],
