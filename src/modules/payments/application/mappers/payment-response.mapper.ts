@@ -1,7 +1,11 @@
 import { Payment } from '../../domain/entity';
 import { PaymentStatus } from '../../domain/enums';
 import { IGatewayOrder } from '../ports/out';
-import { ICreatePaymentOutput, IPaymentStatusOutput } from '../outputs';
+import {
+  ITransactionOutput,
+  ICreatePaymentOutput,
+  IPaymentStatusOutput,
+} from '../outputs';
 
 export class PaymentResponseMapper {
   static toCreatePaymentOutput(
@@ -31,6 +35,19 @@ export class PaymentResponseMapper {
       currency: payment.currency,
       paymentGateway: payment.paymentGateway,
       status,
+    };
+  }
+
+  static toTransactionOutput(payment: Payment): ITransactionOutput {
+    return {
+      id: payment.id,
+      amount: payment.amount.getValue(),
+      currency: payment.currency,
+      paymentGateway: payment.paymentGateway,
+      status: payment.status,
+      gatewayPaymentId: payment.gatewayPaymentId ?? null,
+      createdAt: payment.createdAt,
+      updatedAt: payment.updatedAt,
     };
   }
 }

@@ -1,7 +1,9 @@
 import {
   Req,
+  Get,
   Post,
   Body,
+  Query,
   Inject,
   HttpCode,
   UseGuards,
@@ -18,17 +20,23 @@ import {
 import {
   VERIFY_PAYMENT_USE_CASE_TOKEN,
   CREATE_PAYMENT_USE_CASE_TOKEN,
+  GET_TRANSACTION_HISTORY_USE_CASE_TOKEN,
 } from '../../application/tokens';
 
 import type {
   IVerifyPaymentUsecase,
   ICreatePaymentUsecase,
+  IGetTransactionHistoryUsecase,
 } from '../../application/ports';
 
 import { ROUTES } from '@/shared/constants/routes';
 import { ResponseMessage } from '@/shared/decorators';
 import { SCOPE } from '@/modules/auth-security/domain';
-import { CreatePaymentDto, VerifyPaymentDto } from '../dto';
+import {
+  CreatePaymentDto,
+  VerifyPaymentDto,
+  GetTransactionHistoryDto,
+} from '../dto';
 import type { RequestWithUserInterface } from '@/shared/interfaces';
 import { SUCCESS_MESSAGE } from '@/shared/constants/success-messages';
 import { ActiveUserGuard } from '@/shared/infrastructure/guards/active-user.guard';
@@ -41,7 +49,28 @@ export class PaymentController {
     private readonly _createPaymentUsecase: ICreatePaymentUsecase,
     @Inject(VERIFY_PAYMENT_USE_CASE_TOKEN)
     private readonly _verifyPaymentUsecase: IVerifyPaymentUsecase,
+    @Inject(GET_TRANSACTION_HISTORY_USE_CASE_TOKEN)
+    private readonly _getTransactionHistoryUsecase: IGetTransactionHistoryUsecase,
   ) {}
+
+  @Get(ROUTES.PAYMENTS.HISTORY)
+  @HttpCode(HttpStatus.OK)
+  @Scopes(SCOPE.USER_READ)
+  @ResponseMessage(SUCCESS_MESSAGE.TRANSACTION_HISTORY_FETCHED_SUCCESSFULLY)
+  async getTransactionHistory(
+    @Req() req: RequestWithUserInterface,
+    @Query() query: GetTransactionHistoryDto,
+  ) {
+    return await this._getTransactionHistoryUsecase.execute({
+      userId: req.user.sub,
+      page: query.page,
+      limit: query.limit,
+      sortBy: query.sortBy,
+      order: query.order,
+      status: query.status,
+      paymentGateway: query.paymentGateway,
+    });
+  }
 
   @Post(ROUTES.PAYMENTS.TOP_UP)
   @HttpCode(HttpStatus.CREATED)

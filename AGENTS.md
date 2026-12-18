@@ -112,7 +112,7 @@ All paths below are relative to `/api`; combine decorator paths/constants in the
 - Channel routes: base channel lookup, channel create/list, and admin list/detail/status operations. User routes use access-token/scope guards; channel activity/ownership checks apply to relevant routes.
 - Live routes: channel live scheduling, month/day queries, scheduled-live lookup/cancellation; advertiser scheduled-live list. Routes use access-token, active-user, scope, and/or channel-active checks according to controller.
 - Advertiser analytics: auction analytics endpoint; access-token, active-user, and scope guards.
-- `payments`: `POST payments/top-up` starts a top-up and returns the gateway order; `POST payments/verify` confirms it after checkout. Both use access-token, active-user, and scope (`USER:WRITE`) guards. `POST payments/webhooks/razorpay` and `POST payments/webhooks/stripe` are public and checked by gateway signature.
+- `payments`: `POST payments/top-up` starts a top-up and returns the gateway order; `POST payments/verify` confirms it after checkout. Both use access-token, active-user, and scope (`USER:WRITE`) guards. `GET payments/history` lists the signed-in user's own payments with the same guards (`USER:READ`). `POST payments/webhooks/razorpay` and `POST payments/webhooks/stripe` are public and checked by gateway signature.
 - `wallet`: `GET wallet` returns the balance; access-token, active-user, and scope (`USER:READ`) guards.
 
 Before changing authorization, inspect both the controller and the actual guard implementation. Do not trust route comments alone. Keep response-message decorators/constants aligned with public response behavior.

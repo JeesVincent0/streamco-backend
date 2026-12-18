@@ -36,6 +36,7 @@ export const ROUTES = {
     ROOT: 'payments',
     TOP_UP: 'top-up',
     VERIFY: 'verify',
+    HISTORY: 'history',
     WEBHOOK_RAZORPAY: 'webhooks/razorpay',
     WEBHOOK_STRIPE: 'webhooks/stripe',
   },

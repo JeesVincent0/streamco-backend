@@ -8,6 +8,7 @@ import {
   PAYMENT_GATEWAY_RESOLVER_TOKEN,
   COMPLETE_PAYMENT_USE_CASE_TOKEN,
   HANDLE_PAYMENT_WEBHOOK_USE_CASE_TOKEN,
+  GET_TRANSACTION_HISTORY_USE_CASE_TOKEN,
 } from '../application/tokens';
 
 import {
@@ -24,6 +25,7 @@ import {
   ExpirePaymentUsecase,
   CompletePaymentUsecase,
   HandlePaymentWebhookUsecase,
+  GetTransactionHistoryUsecase,
 } from '../application/usecase';
 
 import {
@@ -156,6 +158,14 @@ export const paymentProviders: Provider[] = [
       COMPLETE_PAYMENT_USE_CASE_TOKEN,
       LOGGER_TOKEN,
     ],
+  },
+
+  {
+    provide: GET_TRANSACTION_HISTORY_USE_CASE_TOKEN,
+    useFactory: (paymentRepo: IPaymentRepo) => {
+      return new GetTransactionHistoryUsecase(paymentRepo);
+    },
+    inject: [PAYMENT_REPOSITORY_TOKEN],
   },
 
   // Gateways: add a new one here and in the PaymentGateway enum.

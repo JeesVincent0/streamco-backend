@@ -10,7 +10,7 @@ One file per module, matching `src/modules/`. Read this page first: it covers th
 | [channels](channels.md) | Create and read channels; admin channel management | [src/modules/channels](../../src/modules/channels) |
 | [live](live.md) | Schedule lives, calendar, cancel; advertiser live list | [src/modules/live](../../src/modules/live) |
 | [analytics](analytics.md) | Auction analytics for advertisers | [src/modules/analytics](../../src/modules/analytics) |
-| [payments](payments.md) | Wallet top-up with Razorpay or Stripe, verify, webhooks | [src/modules/payments](../../src/modules/payments) |
+| [payments](payments.md) | Wallet top-up with Razorpay or Stripe, verify, transaction history, webhooks | [src/modules/payments](../../src/modules/payments) |
 | [wallet](wallet.md) | Wallet balance | [src/modules/wallet](../../src/modules/wallet) |
 | [health](health.md) | Redis health check | [src/shared/health](../../src/shared/health) |
 
@@ -63,6 +63,7 @@ One file per module, matching `src/modules/`. Read this page first: it covers th
 | GET | `/api/advertiser/scheduled-live/:id/auction-analytics` | Active user | [analytics](analytics.md#get-apiadvertiserscheduled-liveidauction-analytics) |
 | POST | `/api/payments/top-up` | Active user | [payments](payments.md#post-apipaymentstop-up) |
 | POST | `/api/payments/verify` | Active user | [payments](payments.md#post-apipaymentsverify) |
+| GET | `/api/payments/history` | Active user | [payments](payments.md#get-apipaymentshistory) |
 | POST | `/api/payments/webhooks/razorpay` | Called by Razorpay | [payments](payments.md#post-apipaymentswebhooksrazorpay) |
 | POST | `/api/payments/webhooks/stripe` | Called by Stripe | [payments](payments.md#post-apipaymentswebhooksstripe) |
 | GET | `/api/wallet` | Active user | [wallet](wallet.md#get-apiwallet) |
