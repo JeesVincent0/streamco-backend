@@ -5,7 +5,6 @@ import { PaymentDocument } from '../schema';
 import { InjectModel } from '@nestjs/mongoose';
 import { Payment } from '../../domain/entity';
 import { IPaymentRepo } from '../../application/ports';
-import { IGetTransactionHistoryInput } from '../../application/inputs';
 import { PaymentGateway, PaymentStatus } from '../../domain/enums';
 
 @Injectable()
@@ -51,32 +50,6 @@ export class PaymentRepositoryMongooseImpl implements IPaymentRepo {
     if (!doc) return null;
 
     return PaymentMapper.toDomain(doc);
-  }
-
-  async findByUser(
-    params: IGetTransactionHistoryInput,
-  ): Promise<{ payments: Payment[]; total: number }> {
-    const { userId, page, limit, sortBy, order, status, paymentGateway } =
-      params;
-
-    const filter = {
-      userId,
-      ...(status && { status }),
-      ...(paymentGateway && { paymentGateway }),
-    };
-    const direction = order === 'asc' ? 1 : -1;
-
-    const [docs, total] = await Promise.all([
-      this._paymentModel
-        .find(filter)
-        // `id` breaks ties, so a payment never repeats or goes missing between pages.
-        .sort({ [sortBy]: direction, id: direction })
-        .skip((page - 1) * limit)
-        .limit(limit),
-      this._paymentModel.countDocuments(filter),
-    ]);
-
-    return { payments: docs.map((doc) => PaymentMapper.toDomain(doc)), total };
   }
 
   async markSucceeded(

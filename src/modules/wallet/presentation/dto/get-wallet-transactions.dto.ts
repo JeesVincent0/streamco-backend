@@ -1,11 +1,14 @@
+import {
+  LedgerEntryDirection,
+  LedgerTransactionType,
+} from '@/modules/ledger/domain/enums';
 import { Transform, Type } from 'class-transformer';
 import { IsEnum, IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
-import { PaymentGateway, PaymentStatus } from '../../domain/enums';
 
 const emptyToUndefined = ({ value }: { value: unknown }) =>
   value === '' ? undefined : value;
 
-export class GetTransactionHistoryDto {
+export class GetWalletTransactionsDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
@@ -26,11 +29,11 @@ export class GetTransactionHistoryDto {
 
   @IsOptional()
   @Transform(emptyToUndefined)
-  @IsEnum(PaymentStatus)
-  status?: PaymentStatus;
+  @IsEnum(LedgerEntryDirection)
+  direction?: LedgerEntryDirection;
 
   @IsOptional()
   @Transform(emptyToUndefined)
-  @IsEnum(PaymentGateway)
-  paymentGateway?: PaymentGateway;
+  @IsEnum(LedgerTransactionType)
+  type?: LedgerTransactionType;
 }

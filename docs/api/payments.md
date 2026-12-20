@@ -1,16 +1,15 @@
 # Payments module
 
-Wallet top-ups with Razorpay or Stripe, and the user's transaction history. Shared rules and error shapes are in the [API overview](README.md).
+Wallet top-ups with Razorpay or Stripe. Shared rules and error shapes are in the [API overview](README.md).
 
 | Method | Path | Purpose |
 | --- | --- | --- |
 | POST | [`/api/payments/top-up`](#post-apipaymentstop-up) | Start a top-up and get the gateway order |
 | POST | [`/api/payments/verify`](#post-apipaymentsverify) | Confirm the payment after checkout |
-| GET | [`/api/payments/history`](#get-apipaymentshistory) | List the user's own transactions |
 | POST | [`/api/payments/webhooks/razorpay`](#post-apipaymentswebhooksrazorpay) | Called by Razorpay |
 | POST | [`/api/payments/webhooks/stripe`](#post-apipaymentswebhooksstripe) | Called by Stripe |
 
-The balance is read with [`GET /api/wallet`](wallet.md#get-apiwallet).
+The balance is read with [`GET /api/wallet`](wallet.md#get-apiwallet), and the transaction history with [`GET /api/wallet/transactions`](wallet.md#get-apiwallettransactions).
 
 ## The flow
 
@@ -193,62 +192,6 @@ Calling verify again for a `SUCCESS` payment is safe and returns the same result
 
 ---
 
-## GET /api/payments/history
-
-Lists the signed-in user's own wallet top-ups, newest first. The user comes from the access token, so there is no user ID to send.
-
-**Guards:** `AccessTokenGuard`, `ActiveUserGuard`, `ScopeGuard`. **Scope:** `USER:READ`.
-
-| Query | Type | Required | Rules |
-| --- | --- | --- | --- |
-| `page` | number | No | Whole number, 1 to 1000000. Default `1` |
-| `limit` | number | No | Whole number, 1 to 100. Default `10` |
-| `sortBy` | string | No | `createdAt` `amount`. Default `createdAt` |
-| `order` | string | No | `asc` `desc`. Default `desc` |
-| `status` | string | No | `PENDING` `SUCCESS` `CANCELLED`. Leave out or send empty for all |
-| `paymentGateway` | string | No | `RAZORPAY` `STRIPE`. Leave out or send empty for all |
-
-```
-GET /api/payments/history?page=1&limit=10&status=SUCCESS
-```
-
-**200**
-
-```json
-{
-  "status": "success",
-  "message": "Transaction history fetched successfully",
-  "data": {
-    "transactions": [
-      {
-        "id": "e84b1f60-27ac-4c9d-8d35-b0a6f2c71e49",
-        "amount": 50000,
-        "currency": "INR",
-        "paymentGateway": "RAZORPAY",
-        "status": "SUCCESS",
-        "gatewayPaymentId": "pay_Q1aBcDeFgHiJkM",
-        "createdAt": "2026-01-15T10:00:00.000Z",
-        "updatedAt": "2026-01-15T10:01:12.000Z"
-      }
-    ],
-    "pagination": { "page": 1, "limit": 10, "totalPages": 1 }
-  }
-}
-```
-
-- `amount` is in **paisa**. Show it as rupees with `amount / 100`.
-- `gatewayPaymentId` is `null` until the payment succeeds.
-- All statuses are returned unless you filter. Only `SUCCESS` payments were added to the wallet.
-- No transactions, or a page past the end, gives an empty `transactions` array, not an error.
-
-| Status | Message or code |
-| --- | --- |
-| 400 | Validation messages, such as `limit must not be greater than 100` |
-| 401 | `Missing Token` or `Invalid token` |
-| 403 | code `USER_SUSPENDED` or `USER_NOT_EXISTS` |
-
----
-
 ## POST /api/payments/webhooks/razorpay
 
 Called by Razorpay, not by the frontend. No login; the request is trusted only if the `X-Razorpay-Signature` header is HMAC-SHA256 of the raw body with `RAZORPAY_WEBHOOK_SECRET`.
@@ -306,8 +249,8 @@ If the gateway can't be reached, the job is retried up to 5 times with exponenti
 | Part | Location |
 | --- | --- |
 | Endpoints | [payment.controller.ts](../../src/modules/payments/presentation/controllers/payment.controller.ts), [payment-webhook.controller.ts](../../src/modules/payments/presentation/controllers/payment-webhook.controller.ts) |
-| DTOs | [create-payment.dto.ts](../../src/modules/payments/presentation/dto/create-payment.dto.ts), [verify-payment.dto.ts](../../src/modules/payments/presentation/dto/verify-payment.dto.ts), [get-transaction-history.dto.ts](../../src/modules/payments/presentation/dto/get-transaction-history.dto.ts) |
-| Use cases | [usecase/](../../src/modules/payments/application/usecase) (create, verify, history, webhook, expire, complete) |
+| DTOs | [create-payment.dto.ts](../../src/modules/payments/presentation/dto/create-payment.dto.ts), [verify-payment.dto.ts](../../src/modules/payments/presentation/dto/verify-payment.dto.ts) |
+| Use cases | [usecase/](../../src/modules/payments/application/usecase) (create, verify, webhook, expire, complete) |
 | Gateway interface | [payment-gateway.port.ts](../../src/modules/payments/application/ports/out/payment-gateway.port.ts) |
 | Gateways and resolver | [adapters/](../../src/modules/payments/infrastructure/adapters) |
 | Expiry queue | [queue/](../../src/modules/payments/infrastructure/queue) |

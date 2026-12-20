@@ -1,6 +1,6 @@
 # Ledger module
 
-The ledger records every movement of money in Streamco. It has **no HTTP endpoints**: other modules call it from inside the server. Shared rules are in the [API overview](README.md).
+The ledger records every movement of money in Streamco. It has **no HTTP endpoints**: other modules call it from inside the server. Users see their own wallet entries through [`GET /api/wallet/transactions`](wallet.md#get-apiwallettransactions). Shared rules are in the [API overview](README.md).
 
 ## The three parts
 
@@ -95,6 +95,8 @@ Returns `{ transactionId, status: 'POSTED', totalAmount, alreadyPosted }`.
 **How it writes without MongoDB transactions:** it saves the transaction as `PENDING`, then the entries with fixed IDs (`<transactionId>:1`, `:2`, ...), then marks it `POSTED`. A repeat never creates duplicates, and balances only count `POSTED` transactions.
 
 Read a balance with `GET_LEDGER_ACCOUNT_BALANCE_USE_CASE_TOKEN`: `execute({ accountCode })` returns `{ accountCode, accountName, currency, totalDebits, totalCredits, balance }`.
+
+List an account's entries with `GET_LEDGER_ACCOUNT_STATEMENT_USE_CASE_TOKEN`: `execute({ accountCode, page, limit, sortBy, order, direction?, type? })` returns `{ lines, pagination }`. Only `POSTED` transactions are included, and an account that does not exist yet gives an empty list.
 
 ## Errors
 

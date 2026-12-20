@@ -6,6 +6,7 @@ import {
   GET_LEDGER_ACCOUNT_BALANCE_USE_CASE_TOKEN,
   ENSURE_SYSTEM_LEDGER_ACCOUNTS_USE_CASE_TOKEN,
   RECORD_WALLET_TOP_UP_USE_CASE_TOKEN,
+  GET_LEDGER_ACCOUNT_STATEMENT_USE_CASE_TOKEN,
 } from '../application/tokens';
 
 import {
@@ -20,6 +21,7 @@ import {
   GetLedgerAccountBalanceUsecase,
   EnsureSystemLedgerAccountsUsecase,
   RecordWalletTopUpUsecase,
+  GetLedgerAccountStatementUsecase,
 } from '../application/usecase';
 
 import {
@@ -66,6 +68,17 @@ export const ledgerProviders: Provider[] = [
       entryRepo: ILedgerEntryRepo,
     ) => {
       return new GetLedgerAccountBalanceUsecase(accountRepo, entryRepo);
+    },
+    inject: [LEDGER_ACCOUNT_REPOSITORY_TOKEN, LEDGER_ENTRY_REPOSITORY_TOKEN],
+  },
+
+  {
+    provide: GET_LEDGER_ACCOUNT_STATEMENT_USE_CASE_TOKEN,
+    useFactory: (
+      accountRepo: ILedgerAccountRepo,
+      entryRepo: ILedgerEntryRepo,
+    ) => {
+      return new GetLedgerAccountStatementUsecase(accountRepo, entryRepo);
     },
     inject: [LEDGER_ACCOUNT_REPOSITORY_TOKEN, LEDGER_ENTRY_REPOSITORY_TOKEN],
   },

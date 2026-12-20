@@ -47,7 +47,6 @@ export const mockRepo = (): jest.Mocked<Repo> => ({
   save: jest.fn<Repo['save']>((p) => Promise.resolve(p)),
   findById: jest.fn<Repo['findById']>(),
   findByGatewayOrderId: jest.fn<Repo['findByGatewayOrderId']>(),
-  findByUser: jest.fn<Repo['findByUser']>(),
   markSucceeded: jest.fn<Repo['markSucceeded']>().mockResolvedValue(true),
   markCancelledIfPending: jest
     .fn<Repo['markCancelledIfPending']>()

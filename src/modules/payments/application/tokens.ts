@@ -8,9 +8,6 @@ export const COMPLETE_PAYMENT_USE_CASE_TOKEN = Symbol(
 export const HANDLE_PAYMENT_WEBHOOK_USE_CASE_TOKEN = Symbol(
   'IHandlePaymentWebhookUsecase',
 );
-export const GET_TRANSACTION_HISTORY_USE_CASE_TOKEN = Symbol(
-  'IGetTransactionHistoryUsecase',
-);
 
 export const PAYMENT_GATEWAY_RESOLVER_TOKEN = Symbol('IPaymentGatewayResolver');
 export const PAYMENT_EXPIRY_QUEUE_TOKEN = Symbol('IPaymentExpiryQueue');

@@ -1,6 +1,5 @@
 import { Payment } from '../../../domain/entity';
 import { PaymentGateway } from '../../../domain/enums';
-import { IGetTransactionHistoryInput } from '../../inputs';
 import { IBaseRepositoryPort } from '@/shared/application/ports';
 
 export interface IPaymentRepo extends IBaseRepositoryPort<Payment> {
@@ -8,11 +7,6 @@ export interface IPaymentRepo extends IBaseRepositoryPort<Payment> {
     gateway: PaymentGateway,
     gatewayOrderId: string,
   ): Promise<Payment | null>;
-
-  /** One page of the user's payments, and the total that match the filters. */
-  findByUser(
-    params: IGetTransactionHistoryInput,
-  ): Promise<{ payments: Payment[]; total: number }>;
 
   /**
    * Atomically sets the status to SUCCESS unless it already is.

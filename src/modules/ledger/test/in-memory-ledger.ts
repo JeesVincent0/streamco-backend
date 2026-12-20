@@ -2,6 +2,8 @@ import {
   ILedgerEntryRepo,
   ILedgerAccountRepo,
   ILedgerAccountTotals,
+  ILedgerStatementLine,
+  ILedgerStatementQuery,
   ILedgerTransactionRepo,
   ICreateIfMissingResult,
 } from '../application/ports';
@@ -51,6 +53,7 @@ export class InMemoryLedger {
               type: tx.type,
               idempotencyKey: tx.idempotencyKey,
               reference: tx.reference,
+              description: tx.description,
               status: LedgerTransactionStatus.POSTED,
               totalAmount: tx.totalAmount,
               entries: [],
@@ -72,6 +75,7 @@ export class InMemoryLedger {
       return Promise.resolve();
     },
     totalsForAccount: (accountId) => Promise.resolve(this.totals(accountId)),
+    findStatement: (query) => Promise.resolve(this.statement(query)),
   };
 
   private totals(accountId: string): ILedgerAccountTotals {
@@ -89,6 +93,36 @@ export class InMemoryLedger {
       else totalCredits += entry.amount.getValue();
     }
     return { totalDebits, totalCredits };
+  }
+
+  private statement(query: ILedgerStatementQuery) {
+    const { accountId, page, limit, sortBy, order, direction, type } = query;
+    const byId = new Map(
+      [...this.transactions.values()]
+        .filter((t) => t.isPosted() && (!type || t.type === type))
+        .map((t) => [t.id, t]),
+    );
+    const sortValue = ({ entry }: ILedgerStatementLine) =>
+      sortBy === 'amount' ? entry.amount.getValue() : entry.createdAt.getTime();
+    const sign = order === 'asc' ? 1 : -1;
+
+    const lines = [...this.entries.values()]
+      .filter((e) => e.accountId === accountId)
+      .filter((e) => !direction || e.direction === direction)
+      .flatMap((entry) => {
+        const transaction = byId.get(entry.transactionId);
+        return transaction ? [{ entry, transaction }] : [];
+      })
+      .sort(
+        (a, b) =>
+          sign *
+          (sortValue(a) - sortValue(b) || a.entry.id.localeCompare(b.entry.id)),
+      );
+
+    return {
+      lines: lines.slice((page - 1) * limit, page * limit),
+      total: lines.length,
+    };
   }
 
   private insertIfMissing<T>(

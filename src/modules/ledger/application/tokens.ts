@@ -18,3 +18,7 @@ export const ENSURE_SYSTEM_LEDGER_ACCOUNTS_USE_CASE_TOKEN = Symbol(
 export const RECORD_WALLET_TOP_UP_USE_CASE_TOKEN = Symbol(
   'IRecordWalletTopUpUsecase',
 );
+/** Exported: list an account's entries, page by page. */
+export const GET_LEDGER_ACCOUNT_STATEMENT_USE_CASE_TOKEN = Symbol(
+  'IGetLedgerAccountStatementUsecase',
+);

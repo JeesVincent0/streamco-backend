@@ -9,6 +9,7 @@ import {
 import {
   POST_LEDGER_TRANSACTION_USE_CASE_TOKEN,
   GET_LEDGER_ACCOUNT_BALANCE_USE_CASE_TOKEN,
+  GET_LEDGER_ACCOUNT_STATEMENT_USE_CASE_TOKEN,
 } from './application/tokens';
 import { WALLET_TOP_UP_LEDGER_PORT_TOKEN } from '../payments/application/tokens';
 
@@ -29,6 +30,7 @@ import { WALLET_TOP_UP_LEDGER_PORT_TOKEN } from '../payments/application/tokens'
     WALLET_TOP_UP_LEDGER_PORT_TOKEN,
     POST_LEDGER_TRANSACTION_USE_CASE_TOKEN,
     GET_LEDGER_ACCOUNT_BALANCE_USE_CASE_TOKEN,
+    GET_LEDGER_ACCOUNT_STATEMENT_USE_CASE_TOKEN,
   ],
 })
 export class LedgerModule {}

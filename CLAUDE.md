@@ -146,7 +146,7 @@ In decorated classes, import injected interfaces with `import type` (or inline `
 | Lives | `LIVE_REPOSITORY_TOKEN` | `@/modules/live/application/tokens` | `LiveModule` |
 | Credit a wallet once | `WALLET_CREDIT_PORT_TOKEN` | `@/modules/payments/application/tokens` | `WalletModule` |
 | Record a wallet top-up in the ledger | `WALLET_TOP_UP_LEDGER_PORT_TOKEN` | `@/modules/payments/application/tokens` | `LedgerModule` |
-| Record a money movement, read a ledger balance | `POST_LEDGER_TRANSACTION_USE_CASE_TOKEN`, `GET_LEDGER_ACCOUNT_BALANCE_USE_CASE_TOKEN` | `@/modules/ledger/application/tokens` | `LedgerModule` |
+| Record a money movement, read a ledger balance, list an account's entries | `POST_LEDGER_TRANSACTION_USE_CASE_TOKEN`, `GET_LEDGER_ACCOUNT_BALANCE_USE_CASE_TOKEN`, `GET_LEDGER_ACCOUNT_STATEMENT_USE_CASE_TOKEN` | `@/modules/ledger/application/tokens` | `LedgerModule` |
 | File storage | `STORAGE_SERVICE_PORT_TOKEN` | `@/shared/infrastructure/storage/token` | `StorageModule` |
 | OTP send/verify/resend | `SEND_OTP_USE_CASE`, `VERIFY_OTP_USE_CASE`, `RESEND_OTP_USE_CASE` | `@/shared/application/tokens` | `SharedModule` |
 | Logger | `LOGGER_TOKEN`, `ILogger` | `@/shared/logger` | none (global) |

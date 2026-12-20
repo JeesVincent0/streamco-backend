@@ -53,4 +53,7 @@ export const mockEntryRepo = (): jest.Mocked<EntryRepo> => ({
   totalsForAccount: jest
     .fn<EntryRepo['totalsForAccount']>()
     .mockResolvedValue({ totalDebits: 0, totalCredits: 0 }),
+  findStatement: jest
+    .fn<EntryRepo['findStatement']>()
+    .mockResolvedValue({ lines: [], total: 0 }),
 });

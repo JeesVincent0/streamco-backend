@@ -47,6 +47,3 @@ PaymentSchema.index(
     partialFilterExpression: { gatewayOrderId: { $type: 'string' } },
   },
 );
-
-// Transaction history lists a user's payments, newest first.
-PaymentSchema.index({ userId: 1, createdAt: -1, id: -1 });
