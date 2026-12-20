@@ -9,6 +9,7 @@ import {
 import { ChannelDocument } from '../schema';
 import { ChannelMapper } from '../mappers/channel.mappers';
 import { Injectable } from '@nestjs/common';
+import { escapeRegex } from '@/shared/infrastructure/database/mongo/escape-regex';
 
 interface IFilter {
   userId?: string;
@@ -39,8 +40,8 @@ export class ChannelRepository implements IChannelRepo {
 
     if (search) {
       filter.$or = [
-        { channelName: { $regex: search, $options: 'i' } },
-        { channelId: { $regex: search, $options: 'i' } },
+        { channelName: { $regex: escapeRegex(search), $options: 'i' } },
+        { channelId: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
 

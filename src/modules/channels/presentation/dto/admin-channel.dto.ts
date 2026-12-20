@@ -1,6 +1,13 @@
 import { Transform, Type } from 'class-transformer';
-import { IsOptional, IsInt, IsString, IsBoolean } from 'class-validator';
+import {
+  IsOptional,
+  IsInt,
+  IsString,
+  IsBoolean,
+  MaxLength,
+} from 'class-validator';
 import { CHANNEL_STATUS } from '../../domain/enums';
+import { MAX_SEARCH_LENGTH } from '@/shared/constants/search.constants';
 
 export class GetChannelsQueryArgsDto {
   @Type(() => Number)
@@ -51,6 +58,7 @@ export class GetChannelsQueryArgsDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(MAX_SEARCH_LENGTH)
   search?: string;
 
   @IsOptional()

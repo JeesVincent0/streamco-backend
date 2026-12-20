@@ -23,9 +23,9 @@ Lists categories. **Scope:** none. Despite the `/admin` path, any signed-in user
 | `sortBy` | `createdAt` | `name` `slug` `liveCount` `scheduledLiveCount` `all` (same as the default) |
 | `order` | `desc` | `asc` `desc` |
 | `status` | All | `ACTIVE` `BLOCKED` `all` |
-| `search` | None | Matches name or slug |
+| `search` | None | Matches name or slug, up to 100 characters |
 
-The query is not validated. A bad `page` or `limit` can cause a 500.
+Only `search` is validated, and query names not listed here are rejected. A bad `page` or `limit` can cause a 500.
 
 **200**
 

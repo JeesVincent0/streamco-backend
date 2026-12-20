@@ -3,6 +3,7 @@ import { BaseUser } from '../../domain';
 import { Model } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
 import { IUserQuery } from '../../application';
+import { escapeRegex } from '@/shared/infrastructure/database/mongo/escape-regex';
 
 export class GetAllUsersRepository implements IUserQuery {
   constructor(
@@ -35,8 +36,8 @@ export class GetAllUsersRepository implements IUserQuery {
     // Search logic
     if (search) {
       filter.$or = [
-        { displayName: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
+        { displayName: { $regex: escapeRegex(search), $options: 'i' } },
+        { email: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
 

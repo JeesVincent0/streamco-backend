@@ -4,9 +4,13 @@ import {
   GetWalletUsecase,
   GetWalletTransactionsUsecase,
 } from '../application/usecase';
-import { WalletCreditAdapter } from '../infrastructure/adapters';
+import {
+  OwnerWalletBalanceAdapter,
+  WalletCreditAdapter,
+} from '../infrastructure/adapters';
 import { WalletRepositoryMongooseImpl } from '../infrastructure/repository';
 import { WALLET_CREDIT_PORT_TOKEN } from '@/modules/payments/application/tokens';
+import { OWNER_WALLET_BALANCE_PORT_TOKEN } from '@/modules/channels/application/token';
 import {
   WALLET_REPOSITORY_TOKEN,
   GET_WALLET_USE_CASE_TOKEN,
@@ -40,5 +44,10 @@ export const walletProviders: Provider[] = [
   {
     provide: WALLET_CREDIT_PORT_TOKEN,
     useClass: WalletCreditAdapter,
+  },
+
+  {
+    provide: OWNER_WALLET_BALANCE_PORT_TOKEN,
+    useClass: OwnerWalletBalanceAdapter,
   },
 ];

@@ -157,7 +157,7 @@ Scheduled and cancelled lives of a channel, as a paged list.
 | `sortBy` | No | `createdAt` | `createdAt` `scheduledAt` `title` |
 | `order` | No | `desc` | `asc` `desc` |
 | `status` | No | Both | `SCHEDULED` `CANCELLED` |
-| `search` | No | None | Matches the title |
+| `search` | No | None | Matches the title, up to 100 characters |
 
 An empty `status` or `search` is ignored. An empty `sortBy` or `order` fails validation.
 
@@ -185,7 +185,7 @@ An empty `status` or `search` is ignored. An empty `sortBy` or `order` fails val
 
 ## PATCH /api/live/scheduled/:id/:id2
 
-Cancels a scheduled live. Blocked by CORS in the browser, see the [known issue](README.md#calling-from-the-browser).
+Cancels a scheduled live.
 
 | Param | Meaning |
 | --- | --- |
@@ -224,7 +224,7 @@ Upcoming lives from all channels that have an [auction](#rules-after-scheduling)
 | `sortBy` | No | `createdAt` | `createdAt` `scheduledAt` `title` |
 | `order` | No | `desc` | `asc` `desc` |
 | `isAuctionStarted` | No | All | `true`: auction open now. `false`: auction not open yet |
-| `search` | No | None | Matches title or description |
+| `search` | No | None | Matches title or description, up to 100 characters |
 
 `sortBy` also accepts `category`, but no stored field has that name, so the list is not really sorted by it.
 

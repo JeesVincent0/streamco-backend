@@ -5,8 +5,10 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  MaxLength,
 } from 'class-validator';
 import { Order } from '../channel-live.dto.ts';
+import { MAX_SEARCH_LENGTH } from '@/shared/constants/search.constants';
 
 export enum SortBy {
   CATEGORY = 'category',
@@ -37,6 +39,7 @@ export class AdvertiserScheduledLivesDto {
     value === '' ? undefined : value,
   )
   @IsString()
+  @MaxLength(MAX_SEARCH_LENGTH)
   search?: string;
 
   @IsOptional()

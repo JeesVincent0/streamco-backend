@@ -78,11 +78,15 @@ export class AdminChannelController {
   @HttpCode(HttpStatus.OK)
   @ResponseMessage(SUCCESS_MESSAGE.CHANNEL_FETCHED_SUCCESSFULLY)
   async getChannel(@Param('id') id: string) {
-    const channelEnity = await this._getChannelUseCase.execute({
+    const { channel, walletBalance } = await this._getChannelUseCase.execute({
       channelId: id,
     });
 
-    return ChannelResponseMappers.toChannel(channelEnity, this._s3Service);
+    return ChannelResponseMappers.toAdminChannel(
+      channel,
+      walletBalance,
+      this._s3Service,
+    );
   }
 
   @Get()

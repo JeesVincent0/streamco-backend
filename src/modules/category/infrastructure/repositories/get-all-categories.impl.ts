@@ -6,6 +6,7 @@ import { ICategoriesQuery } from '@/modules/category/application/ports';
 import { Category } from '@/modules/category/domain/entity';
 import { CategoryDocument } from '@/modules/category/infrastructure/schema';
 import { CategoriesOuput } from '@/modules/category/application/output';
+import { escapeRegex } from '@/shared/infrastructure/database/mongo/escape-regex';
 
 export class GetAllCategoriesRepository implements ICategoriesQuery {
   constructor(
@@ -33,8 +34,8 @@ export class GetAllCategoriesRepository implements ICategoriesQuery {
 
     if (search) {
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { slug: { $regex: search, $options: 'i' } },
+        { name: { $regex: escapeRegex(search), $options: 'i' } },
+        { slug: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
 

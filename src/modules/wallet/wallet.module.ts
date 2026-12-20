@@ -7,6 +7,7 @@ import { WalletSchema } from './infrastructure/schema';
 import { WalletController } from './presentation/controllers';
 import { AuthSecurityModule } from '../auth-security/auth-security.module';
 import { WALLET_CREDIT_PORT_TOKEN } from '../payments/application/tokens';
+import { OWNER_WALLET_BALANCE_PORT_TOKEN } from '../channels/application/token';
 
 @Module({
   imports: [
@@ -17,6 +18,6 @@ import { WALLET_CREDIT_PORT_TOKEN } from '../payments/application/tokens';
   ],
   controllers: [WalletController],
   providers: [...walletProviders],
-  exports: [WALLET_CREDIT_PORT_TOKEN],
+  exports: [WALLET_CREDIT_PORT_TOKEN, OWNER_WALLET_BALANCE_PORT_TOKEN],
 })
 export class WalletModule {}

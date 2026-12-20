@@ -19,6 +19,11 @@ import {
 import { type Response } from 'express';
 import { ResetPasswordTokenGuard } from '@/modules/auth-security/presentation/guards/reset-password.guard';
 import { type RequestWithUserInterface } from '../interfaces';
+import {
+  AUTH_COOKIE_PATH,
+  COOKIE_MAX_AGE,
+  authCookieOptions,
+} from '@/shared/cookies';
 
 @Controller('auth')
 export class ResetPasswordController {
@@ -38,13 +43,14 @@ export class ResetPasswordController {
   ) {
     const { token } = await this._verifyResetPasswordOtpUseCase.execute(dto);
 
-    res.cookie('resetPassword', token, {
-      httpOnly: true,
-      maxAge: 1000 * 60 * 5,
-      secure: false,
-      sameSite: 'lax',
-      path: '/api/auth',
-    });
+    res.cookie(
+      'resetPassword',
+      token,
+      authCookieOptions({
+        path: AUTH_COOKIE_PATH,
+        maxAge: COOKIE_MAX_AGE.FIVE_MINUTES,
+      }),
+    );
 
     return {
       status: 'success',
@@ -66,12 +72,10 @@ export class ResetPasswordController {
       jwtToken: req.jwtToken,
     });
 
-    res.clearCookie('resetPassword', {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'lax',
-      path: '/api/auth',
-    });
+    res.clearCookie(
+      'resetPassword',
+      authCookieOptions({ path: AUTH_COOKIE_PATH }),
+    );
 
     return result;
   }

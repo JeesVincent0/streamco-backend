@@ -1,6 +1,6 @@
-import { Channel } from '@/modules/channels/domain/entity';
 import { GetChannelInput } from '../../inputs';
+import { GetChannelUseCaseOutPut } from '../../output';
 
 export interface IGetChannelUseCase {
-  execute(input: GetChannelInput): Promise<Channel>;
+  execute(input: GetChannelInput): Promise<GetChannelUseCaseOutPut>;
 }

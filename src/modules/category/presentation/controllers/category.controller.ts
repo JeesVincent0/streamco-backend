@@ -19,7 +19,7 @@ import {
 import {
   CreateCategoryDto,
   UpdateCategoryStatusDto,
-  type GetCategoriesDto,
+  GetCategoriesDto,
 } from '../dto';
 import type {
   ICreateCategoryUasecase,

@@ -4,7 +4,11 @@ import { PassportModule } from '@nestjs/passport';
 import { MongooseModule } from '@nestjs/mongoose';
 import { UserModule } from '@/modules/user/user.module';
 import { RefreshTokenSchema } from './infrastructure/schema';
-import { GoogleAuthGuard, GoogleStrategy } from './infrastructure';
+import {
+  GoogleAuthGuard,
+  GoogleCallbackGuard,
+  GoogleStrategy,
+} from './infrastructure';
 import { RedisModule } from '@/shared/infrastructure/cache/redis.module';
 import { AuthSecurityModule } from '../auth-security/auth-security.module';
 
@@ -53,6 +57,7 @@ import {
     ...resetPasswordProviders,
     GoogleStrategy,
     GoogleAuthGuard,
+    GoogleCallbackGuard,
   ],
 })
 export class AuthModule {}

@@ -76,7 +76,7 @@ Lists the signed-in user's own channels, newest first. **Scope:** `USER:READ`.
 | --- | --- | --- |
 | `page` | 1 | 1 or more |
 | `limit` | 10 | 1 or more |
-| `search` | None | Matches channel name or handle |
+| `search` | None | Matches channel name or handle, up to 100 characters |
 
 **200.** Page details sit directly in `data`, unlike other lists. `totalPages` is 0 when there are no channels.
 
@@ -138,7 +138,7 @@ Lists all channels. **Scope:** `ADMIN:READ`.
 | `order` | `desc` | `asc` `desc` |
 | `status` | All | `ACTIVE` `BLOCKED` |
 | `isLive` | All | `true` `false` |
-| `search` | None | Matches channel name or handle |
+| `search` | None | Matches channel name or handle, up to 100 characters |
 
 Unknown values for `sortBy`, `order`, `status` and `isLive` are ignored.
 
@@ -171,7 +171,13 @@ Unknown values for `sortBy`, `order`, `status` and `isLive` are ignored.
 
 Returns any channel, including blocked ones. **Scope:** `ADMIN:READ`.
 
-**200:** `data` is a [channel object](#channel-object). The message is `Channel fetched successfuly`.
+**200:** `data` is a [channel object](#channel-object) plus the field below. The message is `Channel fetched successfuly`.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `walletBalance` | number | The **owner's** wallet balance in **paisa** (`50000` = ₹500.00). `0` when the owner has no wallet yet. Only this endpoint returns it |
+
+The balance belongs to the user, so two channels of the same owner show the same amount. Channel earnings are not recorded yet, so there is no `totalEarnings` field.
 
 | Status | Message |
 | --- | --- |
@@ -181,7 +187,7 @@ Returns any channel, including blocked ones. **Scope:** `ADMIN:READ`.
 
 ## PATCH /api/admin/channels/:id/status
 
-Blocks or activates a channel. **Scope:** `ADMIN:WRITE`. Blocked by CORS in the browser, see the [known issue](README.md#calling-from-the-browser).
+Blocks or activates a channel. **Scope:** `ADMIN:WRITE`.
 
 | Field | Type | Required | Rules |
 | --- | --- | --- | --- |

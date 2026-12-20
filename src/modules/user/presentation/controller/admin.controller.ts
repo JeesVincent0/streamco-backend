@@ -4,7 +4,7 @@ import {
   ScopeGuard,
   Scopes,
 } from '@/modules/auth-security/presentation';
-import { type GetAllUsersDto } from '@/shared/dto';
+import { GetAllUsersDto } from '@/shared/dto';
 import {
   Body,
   Controller,

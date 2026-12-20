@@ -15,26 +15,27 @@ export class UpdateUserSocialLinksUseCase implements IUpdateUserSocialLinksUseCa
       throw new BadRequestError(ERROR_MESSAGES.USER_NOT_FOUND);
     }
 
-    if (input.instagram && input.instagram.trim() !== '') {
-      user.updateSocialLink(UserSocialMediaType.INSTAGRAM, input.instagram);
-    }
-
-    if (input.x && input.x.trim() !== '') {
-      user.updateSocialLink(UserSocialMediaType.X, input.x);
-    }
-
-    if (input.facebook && input.facebook.trim() !== '') {
-      user.updateSocialLink(UserSocialMediaType.FACEBOOK, input.facebook);
-    }
-
-    if (input.youtube && input.youtube.trim() !== '') {
-      user.updateSocialLink(UserSocialMediaType.YOUTUBE, input.youtube);
-    }
+    this.applyLink(user, UserSocialMediaType.INSTAGRAM, input.instagram);
+    this.applyLink(user, UserSocialMediaType.X, input.x);
+    this.applyLink(user, UserSocialMediaType.FACEBOOK, input.facebook);
+    this.applyLink(user, UserSocialMediaType.YOUTUBE, input.youtube);
 
     await this._userRepo.save(user);
     return {
       status: 'success',
       message: 'User social links updated',
     };
+  }
+
+  /** A blank value removes the link. Removing a link never saved is fine. */
+  private applyLink(user: User, type: UserSocialMediaType, url: string): void {
+    if (url.trim() !== '') {
+      user.updateSocialLink(type, url);
+      return;
+    }
+
+    // Advertisers also reach this use case, and they have no social links.
+    const isSaved = user.socialLinks?.some((link) => link.getType() === type);
+    if (isSaved) user.removeSocialLink(type);
   }
 }

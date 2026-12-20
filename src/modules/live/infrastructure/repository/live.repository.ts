@@ -11,6 +11,7 @@ import {
   IAdvertiserScheduledLivesInput,
   IGetScheduledLivesInput,
 } from '../../application/inputs';
+import { escapeRegex } from '@/shared/infrastructure/database/mongo/escape-regex';
 
 @Injectable()
 export class LiveRepositoryMongooseImpl implements ILiveRepo {
@@ -140,7 +141,7 @@ export class LiveRepositoryMongooseImpl implements ILiveRepo {
 
     // Search
     if (search) {
-      filter.title = { $regex: search, $options: 'i' };
+      filter.title = { $regex: escapeRegex(search), $options: 'i' };
     }
 
     const sort: Record<string, 1 | -1> = {
@@ -217,8 +218,8 @@ export class LiveRepositoryMongooseImpl implements ILiveRepo {
 
     if (search) {
       matchStage.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
+        { title: { $regex: escapeRegex(search), $options: 'i' } },
+        { description: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
 

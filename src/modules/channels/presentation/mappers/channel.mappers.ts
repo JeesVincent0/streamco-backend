@@ -1,5 +1,8 @@
 import { Channel } from '../../domain/entity';
-import { GetChannelOutPut } from '../../application/output';
+import {
+  GetAdminChannelOutPut,
+  GetChannelOutPut,
+} from '../../application/output';
 import { IStorageService } from '@/shared/infrastructure/storage/storage-service.port';
 
 export class ChannelResponseMappers {
@@ -41,5 +44,18 @@ export class ChannelResponseMappers {
       subscribersCount: channelDoc.subscribersCount,
       backgroundBannerUrl,
     };
+  }
+
+  /** Adds what only an admin may see. */
+  static async toAdminChannel(
+    channelDoc: Channel,
+    walletBalance: number,
+    s3Service: IStorageService,
+  ): Promise<GetAdminChannelOutPut> {
+    const channel = await ChannelResponseMappers.toChannel(
+      channelDoc,
+      s3Service,
+    );
+    return { ...channel, walletBalance };
   }
 }

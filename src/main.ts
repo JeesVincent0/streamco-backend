@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import 'reflect-metadata';
@@ -29,9 +30,13 @@ async function bootstrap() {
 
   app.use(cookieParser());
 
+  const frontendBaseUrl = app
+    .get(ConfigService)
+    .getOrThrow<string>('FRONTEND_BASE_URL');
+
   app.enableCors({
-    origin: ['http://localhost:3000'],
-    methods: 'GET,POST,PUT,DELETE',
+    origin: [new URL(frontendBaseUrl).origin],
+    methods: 'GET,POST,PUT,PATCH,DELETE',
     credentials: true,
   });
 

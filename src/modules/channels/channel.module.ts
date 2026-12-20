@@ -16,11 +16,13 @@ import {
 import { ChannelOwnershipGuard } from './infrastructure/guards';
 import { ActiveUserGuard } from '@/shared/infrastructure/guards/active-user.guard';
 import { UserModule } from '../user/user.module';
+import { WalletModule } from '../wallet/wallet.module';
 import { CHANNEL_REPO_TOKEN } from './application/token';
 
 @Module({
   imports: [
     UserModule,
+    WalletModule,
     StorageModule,
     AuthSecurityModule,
     MongooseModule.forFeature([{ name: 'Channel', schema: ChannelSchema }]),

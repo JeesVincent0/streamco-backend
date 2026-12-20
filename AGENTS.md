@@ -9,7 +9,7 @@ This guide describes the repository as it exists today. Keep it current when mod
 - Persistence uses MongoDB/Mongoose. Redis supports cache/token blacklist behavior and BullMQ jobs. Mail, password hashing, OAuth, and media storage integrate through Nodemailer, bcrypt, Passport/Google, and Cloudinary.
 - Main product areas currently implemented: authentication/security, user profiles/admin user operations, categories, channels, scheduled live streams, and advertiser analytics.
 - `README.md` describes several unimplemented or differently named modules (such as ads, auctions, admin, livestream). Treat the actual `src/modules/` tree as authoritative. Analytics exists, but a complete bid/auction feature module is not present in this repository snapshot.
-- Unit tests exist only for the payments module (`src/modules/payments/test/`).
+- Unit tests live in `test/` folders inside the modules and `src/shared/`.
 
 ## Project layout
 
@@ -49,7 +49,7 @@ Each feature module generally follows a ports-and-adapters / clean architecture 
 
 ## Application startup and global behavior
 
-- `src/main.ts` creates `AppModule`, installs JSON and URL-encoded body parsers with 50 MB limits, cookie parsing, CORS for `http://localhost:3000` with credentials, request logging, `AppExceptionFilter`, and a global `ValidationPipe`.
+- `src/main.ts` creates `AppModule`, installs JSON and URL-encoded body parsers with 50 MB limits, cookie parsing, CORS for the origin of `FRONTEND_BASE_URL` with credentials, request logging, `AppExceptionFilter`, and a global `ValidationPipe`.
 - The validation pipe uses `whitelist: true`, `forbidNonWhitelisted: true`, and `transform: true`. DTOs should use `class-validator` decorators and correct types; unexpected request properties are rejected.
 - All HTTP routes receive the global `/api` prefix. Health check is `GET /api/health/redis`.
 - `TransformResponseInterceptor` is registered globally through `APP_INTERCEPTOR`, but only wraps responses for handlers that carry the `@ResponseMessage(...)` metadata. The wrapper shape is `{ status: 'success', message, data? }`.
@@ -77,7 +77,7 @@ Owns category entities/status/slug value object, Mongoose schema/repository, que
 
 ### `channels`
 
-Owns channel entity/status, Mongoose schema/repositories, channel creation and browsing, base-channel lookup, image updates, admin listing/status changes, and channel ownership/activity guards. It depends on user and storage modules. Routes are divided among `channel.controller.ts`, `user.channel.controller.ts`, and `admin.channel.controller.ts`.
+Owns channel entity/status, Mongoose schema/repositories, channel creation and browsing, base-channel lookup, image updates, admin listing/status changes, and channel ownership/activity guards. It depends on user, wallet and storage modules. Routes are divided among `channel.controller.ts`, `user.channel.controller.ts`, and `admin.channel.controller.ts`.
 
 ### `live`
 
@@ -100,7 +100,7 @@ Owns the payment entity (`PENDING`, `SUCCESS`, `CANCELLED`), the `PaymentGateway
 
 ### `wallet`
 
-Owns the `Wallet` entity (balance in paisa) and the `wallets` collection (unique `userId`). `GET wallet` returns the signed-in user's balance. `GET wallet/transactions` reads the user's `USER:<userId>:WALLET` ledger account through the ledger's statement use case. The balance changes only through `WalletRepositoryMongooseImpl.creditOnce`, one atomic `updateOne` with `$inc` + `$push` into `creditedPaymentIds`, filtered on the payment ID not being in that list (upsert creates the wallet; a duplicate-key error means "already credited"). `WalletCreditAdapter` implements the payments module's `IWalletCreditPort` and is exported as `WALLET_CREDIT_PORT_TOKEN`.
+Owns the `Wallet` entity (balance in paisa) and the `wallets` collection (unique `userId`). `GET wallet` returns the signed-in user's balance. `GET wallet/transactions` reads the user's `USER:<userId>:WALLET` ledger account through the ledger's statement use case. The balance changes only through `WalletRepositoryMongooseImpl.creditOnce`, one atomic `updateOne` with `$inc` + `$push` into `creditedPaymentIds`, filtered on the payment ID not being in that list (upsert creates the wallet; a duplicate-key error means "already credited"). `WalletCreditAdapter` implements the payments module's `IWalletCreditPort` and is exported as `WALLET_CREDIT_PORT_TOKEN`. `OwnerWalletBalanceAdapter` implements the channels module's `IOwnerWalletBalancePort` (read only, for the admin channel details).
 
 ### `ledger`
 
@@ -143,7 +143,7 @@ Before changing authorization, inspect both the controller and the actual guard 
 
 ## Data and infrastructure notes
 
-- Mongo module currently connects to the literal URI `mongodb://localhost:27017/streamco` in `src/shared/infrastructure/database/mongo/mongo.module.ts`; it does not currently read a Mongo URI from configuration.
+- Mongo module reads `MONGODB_URI` through `ConfigService` in `src/shared/infrastructure/database/mongo/mongo.module.ts`.
 - Redis provider reads `REDIS_HOST` and `REDIS_PORT` through `ConfigService`. `docker-compose.yml` starts Redis 7 with a required password and persistent volume; reconcile local environment/configuration when working on Redis connectivity.
 - `docker-compose.yml` only defines Redis, not the API or MongoDB.
 - Cloudinary and Nodemailer implementations read environment variables directly. Google strategy uses `ConfigService`; JWT secrets and some other settings are read directly from `process.env`.
@@ -153,7 +153,10 @@ Before changing authorization, inspect both the controller and the actual guard 
 
 ## Environment and configuration
 
-There is no checked-in environment example or centralized schema/validation for required settings. Relevant names observed in source/configuration include:
+`.env.example` lists the settings. `src/shared/config/validate-env.ts` checks `FRONTEND_BASE_URL` and `MONGODB_URI` at startup: both are required when `NODE_ENV=production` and default to localhost otherwise. Other settings are not validated centrally. Relevant names include:
+
+- `NODE_ENV` (`production` also makes auth cookies `Secure`)
+- `MONGODB_URI`
 
 - `PORT` (defaults to 3001 in bootstrap)
 - `REDIS_HOST`, `REDIS_PORT` (Redis client); `REDIS_PASSWORD` (compose server)
@@ -194,7 +197,7 @@ npm run test:e2e
 - `npm run build` runs `nest build`.
 - `npm run lint` runs ESLint with `--fix`, so it modifies files. Review the resulting diff before accepting it.
 - `npm run format` also writes formatting changes.
-- Jest is configured with `rootDir: src`, `*.spec.ts`, `ts-jest`, and a `@/` path mapping. Unit tests exist for the payments module (`src/modules/payments/test/`); import `describe`/`it`/`expect`/`jest` from `@jest/globals`, because `tsconfig.json` does not load Jest's global types.
+- Jest is configured with `rootDir: src`, `*.spec.ts`, `ts-jest`, and a `@/` path mapping. Unit tests live in `test/` folders, which the build skips; import `describe`/`it`/`expect`/`jest` from `@jest/globals`, because `tsconfig.json` does not load Jest's global types.
 - Do not claim tests or runtime checks passed unless they were actually run and their result was observed.
 
 ## Change workflow for coding agents
@@ -209,11 +212,11 @@ npm run test:e2e
 ## Known repository caveats
 
 - README project tree and environment sample do not match the current source tree/runtime settings.
-- MongoDB URI is currently hard-coded; Redis Compose password/config needs to match the Redis client configuration.
-- CORS currently allows only `http://localhost:3000`; the body parser allows payloads up to 50 MB.
-- Environment access is split between `ConfigService` and direct `process.env` reads, and required settings are not centrally validated.
+- Redis Compose password/config needs to match the Redis client configuration.
+- The body parser allows payloads up to 50 MB.
+- Environment access is split between `ConfigService` and direct `process.env` reads, and only `FRONTEND_BASE_URL` and `MONGODB_URI` are validated at startup.
 - There are duplicate shared/auth implementations for some OTP, mail, and password-hashing concerns; inspect module wiring before changing one.
 - `GlobalExceptionFilter` exists but is not registered at bootstrap; do not assume it defines current API error formatting.
-- Test coverage is limited to the payments module's unit tests.
+- Test coverage is limited to the specs in the `test/` folders.
 
 

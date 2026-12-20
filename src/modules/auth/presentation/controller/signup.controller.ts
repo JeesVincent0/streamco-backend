@@ -35,6 +35,7 @@ import {
   type IAdminSigninUseCase,
   type ISigninUseCase,
 } from '../../application';
+import { COOKIE_MAX_AGE, authCookieOptions } from '@/shared/cookies';
 
 // Controller for handling registration
 // of both normal users and advertisers.
@@ -97,20 +98,16 @@ export class RegistrationController {
         otp: dto.otp,
       });
 
-    res.cookie('accessToken', accessToken, {
-      httpOnly: true,
-      maxAge: 1000 * 60 * 5,
-      secure: false,
-      sameSite: 'lax',
-      path: '/',
-    });
-    res.cookie('refreshToken', refreshToken, {
-      httpOnly: true,
-      maxAge: 1000 * 60 * 60 * 24 * 7,
-      secure: false,
-      sameSite: 'lax',
-      path: '/',
-    });
+    res.cookie(
+      'accessToken',
+      accessToken,
+      authCookieOptions({ maxAge: COOKIE_MAX_AGE.FIVE_MINUTES }),
+    );
+    res.cookie(
+      'refreshToken',
+      refreshToken,
+      authCookieOptions({ maxAge: COOKIE_MAX_AGE.SEVEN_DAYS }),
+    );
 
     return {
       status: 'success',
@@ -129,20 +126,16 @@ export class RegistrationController {
     const { accessToken, refreshToken, responseData } =
       await this._signinUseCase.execute(dto);
 
-    res.cookie('accessToken', accessToken, {
-      httpOnly: true,
-      maxAge: 1000 * 10,
-      secure: false,
-      sameSite: 'lax',
-      path: '/',
-    });
-    res.cookie('refreshToken', refreshToken, {
-      httpOnly: true,
-      maxAge: 1000 * 60 * 60 * 24 * 7,
-      secure: false,
-      sameSite: 'lax',
-      path: '/',
-    });
+    res.cookie(
+      'accessToken',
+      accessToken,
+      authCookieOptions({ maxAge: COOKIE_MAX_AGE.TEN_SECONDS }),
+    );
+    res.cookie(
+      'refreshToken',
+      refreshToken,
+      authCookieOptions({ maxAge: COOKIE_MAX_AGE.SEVEN_DAYS }),
+    );
 
     return {
       status: 'success',
@@ -161,20 +154,16 @@ export class RegistrationController {
     const { accessToken, refreshToken, responseData } =
       await this._adminSigninUseCase.execute(dto);
 
-    res.cookie('accessToken', accessToken, {
-      httpOnly: true,
-      maxAge: 1000 * 60 * 60 * 24 * 7,
-      secure: false,
-      sameSite: 'lax',
-      path: '/',
-    });
-    res.cookie('refreshToken', refreshToken, {
-      httpOnly: true,
-      maxAge: 1000 * 60 * 60 * 24 * 7,
-      secure: false,
-      sameSite: 'lax',
-      path: '/',
-    });
+    res.cookie(
+      'accessToken',
+      accessToken,
+      authCookieOptions({ maxAge: COOKIE_MAX_AGE.SEVEN_DAYS }),
+    );
+    res.cookie(
+      'refreshToken',
+      refreshToken,
+      authCookieOptions({ maxAge: COOKIE_MAX_AGE.SEVEN_DAYS }),
+    );
 
     return {
       status: 'success',
@@ -191,18 +180,8 @@ export class RegistrationController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const data = this._signoutUseCase.execute(req.user as AccessTokenPayload);
-    res.clearCookie('accessToken', {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'lax',
-      path: '/',
-    });
-    res.clearCookie('refreshToken', {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'lax',
-      path: '/',
-    });
+    res.clearCookie('accessToken', authCookieOptions());
+    res.clearCookie('refreshToken', authCookieOptions());
     return data;
   }
 }

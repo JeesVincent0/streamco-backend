@@ -5,10 +5,12 @@ import {
   IsEnum,
   IsString,
   IsOptional,
+  MaxLength,
 } from 'class-validator';
 
 import { LIVESTATUS } from '../../../domain/enums';
 import { Type, Transform } from 'class-transformer';
+import { MAX_SEARCH_LENGTH } from '@/shared/constants/search.constants';
 
 export enum SortBy {
   CREATED_AT = 'createdAt',
@@ -56,5 +58,6 @@ export class GetScheduledLivesDto {
     value === '' ? undefined : value,
   )
   @IsString()
+  @MaxLength(MAX_SEARCH_LENGTH)
   search?: string;
 }

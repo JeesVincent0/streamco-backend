@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_INTERCEPTOR } from '@nestjs/core';
+import { validateEnv } from '@/shared/config';
 import { LiveModule } from './modules/live/live.module';
 import { UserModule } from '@/modules/user/user.module';
 import { AuthModule } from '@/modules/auth/auth.module';
@@ -19,6 +20,7 @@ import { MongoDatabaseModule } from '@/shared/infrastructure/database/mongo/mong
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      validate: validateEnv,
     }),
     MongoDatabaseModule,
     LoggerModule,

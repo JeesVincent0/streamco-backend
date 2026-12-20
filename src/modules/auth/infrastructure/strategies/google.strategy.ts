@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { Request } from 'express';
 import { Strategy, Profile } from 'passport-google-oauth20';
+import { parseGoogleState } from '../oauth';
 
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
@@ -30,21 +31,8 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     refreshToken: string,
     profile: Profile,
   ) {
-    let intent: OAuthState['intent'];
-    let role: OAuthState['role'];
-
-    if (typeof req.query.state === 'string') {
-      try {
-        const decodedState = parseOAuthState(
-          Buffer.from(req.query.state, 'base64').toString(),
-        );
-
-        intent = decodedState.intent;
-        role = decodedState.role;
-      } catch {
-        throw new Error('Invalid OAuth state');
-      }
-    }
+    // The callback guard has already checked the nonce inside this state.
+    const { intent, role } = parseGoogleState(req.query.state);
 
     const email =
       profile.emails && profile.emails.length > 0
@@ -66,31 +54,4 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
       role,
     };
   }
-}
-
-interface OAuthState {
-  intent?: 'signup' | 'login';
-  role?: 'USER' | 'ADVERTISER';
-}
-
-function parseOAuthState(state: string): OAuthState {
-  const raw: unknown = JSON.parse(state);
-
-  if (typeof raw !== 'object' || raw === null) {
-    throw new Error('Invalid OAuth state structure');
-  }
-
-  const parsed = raw as Record<string, unknown>;
-
-  const intent =
-    parsed.intent === 'signup' || parsed.intent === 'login'
-      ? parsed.intent
-      : undefined;
-
-  const role =
-    parsed.role === 'USER' || parsed.role === 'ADVERTISER'
-      ? parsed.role
-      : undefined;
-
-  return { intent, role };
 }

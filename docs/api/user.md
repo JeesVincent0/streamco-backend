@@ -130,11 +130,11 @@ Updates basic details. **Scope:** `USER:WRITE`.
 
 ## PUT /api/user/profile/social-links
 
-Adds or replaces social links. For `USER` accounts only. **Scope:** `USER:WRITE`.
+Adds, replaces or removes social links. For `USER` accounts only. **Scope:** `USER:WRITE`.
 
 | Field | Type | Required | Rules |
 | --- | --- | --- | --- |
-| `instagram` | string | Yes | Up to 100 characters. A full `https` URL, or `""` |
+| `instagram` | string | Yes | Up to 100 characters. A full `https` URL on an allowed site, or `""` to remove the link |
 | `facebook` | string | Yes | Same |
 | `youtube` | string | Yes | Same |
 | `x` | string | Yes | Same |
@@ -156,10 +156,11 @@ Adds or replaces social links. For `USER` accounts only. **Scope:** `USER:WRITE`
 
 | Status | Message |
 | --- | --- |
-| 400 | `Invalid url for INSTAGRAM` (or another type) when the URL does not start with `https` |
+| 400 | `Invalid url for INSTAGRAM` (or another type) when the URL is not `https` or is on another site |
 
-- Send all four fields. An empty string means "no change", so a link cannot be removed.
-- URLs are saved in lowercase, which can break links that depend on letter case.
+- Send all four fields. An empty string removes the saved link, and does nothing when there is none.
+- Allowed sites, including subdomains such as `www.`: `instagram.com`; `x.com` or `twitter.com`; `facebook.com`; `youtube.com` or `youtu.be`.
+- The letter case of the path is kept. Links saved before this rule still load, but must follow it when they are sent again.
 - An advertiser who sends a link gets a 500.
 
 ---
@@ -259,7 +260,7 @@ Lists users. **Scope:** `ADMIN:READ`.
 | `role` | All | `USER` `ADVERTISER` `ADMIN` |
 | `status` | All | `ACTIVE` `SUSPENDED` `DELETED` |
 | `isVerified` | All | `true` `false` |
-| `search` | None | Matches display name or email |
+| `search` | None | Matches display name or email, up to 100 characters |
 
 Unknown values for `sortBy`, `order`, `role`, `status` and `isVerified` are ignored and the default is used.
 
@@ -291,7 +292,7 @@ Unknown values for `sortBy`, `order`, `role`, `status` and `isVerified` are igno
 
 ## PATCH /api/admin/users/:id/status
 
-Changes a user's status. **Scope:** `ADMIN:WRITE`. Blocked by CORS in the browser, see the [known issue](README.md#calling-from-the-browser).
+Changes a user's status. **Scope:** `ADMIN:WRITE`.
 
 | Param | Meaning |
 | --- | --- |

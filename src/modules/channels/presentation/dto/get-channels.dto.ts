@@ -1,5 +1,6 @@
-import { IsOptional, IsString, IsInt, Min } from 'class-validator';
+import { IsOptional, IsString, IsInt, Min, MaxLength } from 'class-validator';
 import { Type } from 'class-transformer';
+import { MAX_SEARCH_LENGTH } from '@/shared/constants/search.constants';
 
 export class GetChannelsQueryDto {
   @IsOptional()
@@ -16,5 +17,6 @@ export class GetChannelsQueryDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(MAX_SEARCH_LENGTH)
   search?: string;
 }

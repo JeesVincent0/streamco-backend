@@ -92,9 +92,7 @@ const api = axios.create({
 });
 ```
 
-CORS allows only the origin `http://localhost:3000`.
-
-> **Known issue: `PATCH` fails from the browser.** The CORS setup in [main.ts](../../src/main.ts) allows `GET, POST, PUT, DELETE` but not `PATCH`, so the browser blocks cross-origin `PATCH` calls. They work from Postman or curl. This affects changing a user's status, changing a channel's status, and cancelling a scheduled live.
+CORS allows only the origin of `FRONTEND_BASE_URL` (`http://localhost:3000` by default in development), with the methods `GET`, `POST`, `PUT`, `PATCH` and `DELETE`.
 
 ## Authentication
 
@@ -103,15 +101,17 @@ CORS allows only the origin `http://localhost:3000`.
 | `accessToken` | 5 minutes | Varies, see below | Signin, signup confirm, Google callback, refresh |
 | `refreshToken` | 7 days | 7 days | Signin, signup confirm, Google callback |
 | `resetPassword` | 5 minutes | 5 minutes, sent only to `/api/auth` | Verify reset password OTP |
+| `googleOAuthNonce` | Not a token | 10 minutes, sent only to `/api/auth` | Start of Google login. Removed by the callback |
+
+Every cookie is `httpOnly` and `SameSite=Lax`. It is also `Secure` when the server runs with `NODE_ENV=production`, so production needs https.
 
 The `accessToken` cookie lifetime depends on which endpoint set it:
 
 | Set by | Cookie lifetime |
 | --- | --- |
 | `POST /auth/signin` | 10 seconds |
-| `POST /auth/signup/confirm`, Google callback | 5 minutes |
+| `POST /auth/signup/confirm`, `POST /auth/refresh-token`, Google callback | 5 minutes |
 | `POST /auth/admin/signin` | 7 days (the token inside still expires after 5 minutes) |
-| `POST /auth/refresh-token` | Until the browser closes (the token inside still expires after 5 minutes) |
 
 ### Refreshing the token
 
@@ -197,7 +197,7 @@ List endpoints return a `pagination` object next to the items:
 
 `GET /api/channels` is the exception: it puts `page`, `limit`, `total` and `totalPages` directly in `data`.
 
-`search` is used as a case-insensitive regular expression. Escape characters such as `(`, `[`, `*` and `+` before sending user input, because an invalid pattern causes a 500.
+`search` finds the text anywhere in the field and ignores letter case. Characters such as `(` and `*` are matched as plain text, so do not escape them. It can have up to 100 characters; longer text returns 400 `search must be shorter than or equal to 100 characters`.
 
 ## Error responses
 

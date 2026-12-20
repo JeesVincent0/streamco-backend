@@ -64,6 +64,8 @@ export const ERROR_MESSAGES = {
   USER_ALREADY_EXIST: 'User already exit',
   USER_NOT_FOUND: 'User does not exist',
   INVALID_PASSWORD: 'Invalid password',
+  INVALID_GOOGLE_STATE: 'Invalid Google login state',
+  GOOGLE_LOGIN_NOT_COMPLETED: 'Google login was not completed',
   PASSWORD_NOT_MATCHING: 'Password not matching',
   USER_NOT_VERIFIED: 'User not verified',
 

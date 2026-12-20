@@ -254,7 +254,7 @@ Open it as a page navigation, not with `fetch`, because it redirects to Google.
 
 | Query | Type | Required | Rules |
 | --- | --- | --- | --- |
-| `state` | string | For new accounts | Base64 of `{ "intent", "role" }` |
+| `state` | string | Yes | Base64 of `{ "intent", "role" }`. Both are required |
 
 - `intent`: `login` or `signup`
 - `role`: `USER` or `ADVERTISER`
@@ -270,7 +270,9 @@ window.location.href =
 | The email already has an account | Signs in. `intent` and `role` are ignored |
 | New email, `intent: login` | Creates a `USER` account |
 | New email, `intent: signup` | Creates an account with the given `role` |
-| New email, no `state`, or `signup` without `role` | Fails with a 500. Always send `state` |
+| `state` is missing or not valid | Redirects to the [failure page](#get-apiauthgooglecallback) |
+
+The server adds a random nonce to the state it sends to Google and keeps the same nonce in the `googleOAuthNonce` cookie for 10 minutes. This proves that the browser that finishes the login also started it. Starting a second login in another tab cancels the first one.
 
 ---
 
@@ -283,7 +285,11 @@ Google redirects here. The frontend never calls it. It sets both token cookies a
 | `USER` | `FRONTEND_BASE_URL` + `/home` |
 | `ADVERTISER` | `FRONTEND_BASE_URL` + `/advertiser` |
 
-On failure the browser stays on this URL and shows the JSON error, such as 400 `Your account is suspended.`
+The nonce in the returned `state` must match the `googleOAuthNonce` cookie. This is checked before the code is exchanged, and the cookie is removed whatever the result is.
+
+Any failure redirects to `FRONTEND_BASE_URL` + `/login?error=google_login_failed`: a missing or wrong nonce, a cancelled login, a Google error, or a suspended account. The exact reason is only in the server log.
+
+> **Setup:** the browser sends the cookie only to the host that set it. So `GOOGLE_REDIRECTION_URL` must use the same host that the browser used to open `/api/auth/google`. If the frontend forwards `/api` to the server, that is the frontend's host. Different ports on `localhost` count as the same host.
 
 Accounts created through Google start verified, with `isProfileCompleted: false`.
 

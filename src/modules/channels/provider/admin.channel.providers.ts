@@ -1,10 +1,11 @@
-import { IChannelRepo } from '../application/ports';
+import { IChannelRepo, IOwnerWalletBalancePort } from '../application/ports';
 import { IGetAllChannelsRepository } from '../application/ports/admin/get-all-channels.repository.port';
 import {
   CHANNEL_REPO_TOKEN,
   GET_ALL_CHANNELS_REPO_TOKEN,
   GET_ALL_CHANNELS_USE_CASE_TOKEN,
   GET_CHANNEL_USE_CASE_TOKEN,
+  OWNER_WALLET_BALANCE_PORT_TOKEN,
   UPDATE_CHANNEL_STATUS_USE_CASE_TOKEN,
 } from '../application/token';
 import {
@@ -33,10 +34,13 @@ export const adminChannelProviders = [
 
   {
     provide: GET_CHANNEL_USE_CASE_TOKEN,
-    useFactory: (channelRepo: IChannelRepo) => {
-      return new GetChannelUseCase(channelRepo);
+    useFactory: (
+      channelRepo: IChannelRepo,
+      ownerWallet: IOwnerWalletBalancePort,
+    ) => {
+      return new GetChannelUseCase(channelRepo, ownerWallet);
     },
-    inject: [CHANNEL_REPO_TOKEN],
+    inject: [CHANNEL_REPO_TOKEN, OWNER_WALLET_BALANCE_PORT_TOKEN],
   },
 
   {

@@ -15,6 +15,7 @@ import {
   type IRefreshAccessTokenUseCase,
 } from '../../application';
 import { RefreshTokenGuard } from '@/modules/auth-security/presentation';
+import { COOKIE_MAX_AGE, authCookieOptions } from '@/shared/cookies';
 
 // This controller will handle the refresh token logic
 // It will be responsible for validating the refresh token,
@@ -36,12 +37,11 @@ export class RefreshTokenController {
     const accessToken = await this._refreshAccessTokenUseCase.execute(
       req.user.sub,
     );
-    res.cookie('accessToken', accessToken, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'lax',
-      path: '/',
-    });
+    res.cookie(
+      'accessToken',
+      accessToken,
+      authCookieOptions({ maxAge: COOKIE_MAX_AGE.FIVE_MINUTES }),
+    );
     return;
   }
 }

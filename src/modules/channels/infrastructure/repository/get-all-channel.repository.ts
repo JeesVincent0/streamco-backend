@@ -6,6 +6,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { CHANNEL_STATUS } from '../../domain/enums';
 import { IGetAllChannelsRepository } from '../../application/ports';
 import { GetAllChannelsUseCaseInPut } from '../../application/inputs';
+import { escapeRegex } from '@/shared/infrastructure/database/mongo/escape-regex';
 
 export class GetAllChannelsRepositoryImpl implements IGetAllChannelsRepository {
   constructor(
@@ -44,8 +45,8 @@ export class GetAllChannelsRepositoryImpl implements IGetAllChannelsRepository {
 
     if (search) {
       filter.$or = [
-        { channelName: { $regex: search, $options: 'i' } },
-        { channelId: { $regex: search, $options: 'i' } },
+        { channelName: { $regex: escapeRegex(search), $options: 'i' } },
+        { channelId: { $regex: escapeRegex(search), $options: 'i' } },
       ];
     }
 

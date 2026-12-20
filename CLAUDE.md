@@ -125,8 +125,8 @@ In decorated classes, import injected interfaces with `import type` (or inline `
 - **Value object**: private constructor, `create()` validates, `getValue()`. Throw `BadRequestError` on bad input. `Duration`, `Time` and `Slug` throw plain `Error`, which reaches the client as a 500.
 - **Schema**: `@Schema()` class with `@Prop({ type, ... })`, plus `SchemaFactory.createForClass`. Our own UUID is in `id` (`required, unique, index`). Always query by `{ id }`, never `_id`/`findById`. Cross-document references are plain strings; there is no `populate`.
 - **Repository**: `@Injectable()`, `@InjectModel('<Name>')` with a string name matching `forFeature`. Returns entities via `Mapper.toDomain`; `save()` is `findOneAndUpdate({ id }, data, { upsert: true, returnDocument: 'after' })`.
-- **Lists**: input `{ page, limit, sortBy, order, search, ...filters }`; output `{ <items>, pagination: { page, limit, totalPages } }` (`IPagination`), with `totalPages = Math.ceil(total / limit) || 1`. Search uses case-insensitive `$regex`.
-- **DTO**: must be a *class* with `class-validator` decorators. Query numbers need `@Type(() => Number)`; booleans and empty strings need `@Transform` (see `live/presentation/dto`). Interface DTOs such as `GetCategoriesDto` and `GetAllUsersDto` are not validated or converted; do not copy them.
+- **Lists**: input `{ page, limit, sortBy, order, search, ...filters }`; output `{ <items>, pagination: { page, limit, totalPages } }` (`IPagination`), with `totalPages = Math.ceil(total / limit) || 1`. Search uses case-insensitive `$regex` with `escapeRegex(search)` from `@/shared/infrastructure/database/mongo/escape-regex`.
+- **DTO**: must be a *class* with `class-validator` decorators. Query numbers need `@Type(() => Number)`; booleans and empty strings need `@Transform` (see `live/presentation/dto`). `GetCategoriesDto` and `GetAllUsersDto` validate only `search` and do not convert numbers; do not copy them. Every `search` field needs `@MaxLength(MAX_SEARCH_LENGTH)`.
 - **Response**: use `@ResponseMessage(...)` and return data; the interceptor wraps it as `{ status, message, data }`. Legacy use cases return `{ status, message }` themselves: never combine both, or the response is double-wrapped.
 - **Errors**: `BadRequestError(message, data?)` / `UnauthorizedError` from `@/shared/errors` in use cases; `AppForbiddenException(ErrorCode.X, message)` in guards when the client needs a code. Plain `Error` means a 500.
 - **Images**: store the URL from `IStorageService.uploadBase64(base64, folder, filename)`. Assets are private, so responses must go through `getSignedViewUrl()` (1 hour expiry).
@@ -147,6 +147,8 @@ In decorated classes, import injected interfaces with `import type` (or inline `
 | Credit a wallet once | `WALLET_CREDIT_PORT_TOKEN` | `@/modules/payments/application/tokens` | `WalletModule` |
 | Record a wallet top-up in the ledger | `WALLET_TOP_UP_LEDGER_PORT_TOKEN` | `@/modules/payments/application/tokens` | `LedgerModule` |
 | Record a money movement, read a ledger balance, list an account's entries | `POST_LEDGER_TRANSACTION_USE_CASE_TOKEN`, `GET_LEDGER_ACCOUNT_BALANCE_USE_CASE_TOKEN`, `GET_LEDGER_ACCOUNT_STATEMENT_USE_CASE_TOKEN` | `@/modules/ledger/application/tokens` | `LedgerModule` |
+| Channel owner's wallet balance (admin only) | `OWNER_WALLET_BALANCE_PORT_TOKEN` | `@/modules/channels/application/token` | `WalletModule` |
+| Auth cookie options | `authCookieOptions`, `COOKIE_MAX_AGE` | `@/shared/cookies` | none |
 | File storage | `STORAGE_SERVICE_PORT_TOKEN` | `@/shared/infrastructure/storage/token` | `StorageModule` |
 | OTP send/verify/resend | `SEND_OTP_USE_CASE`, `VERIFY_OTP_USE_CASE`, `RESEND_OTP_USE_CASE` | `@/shared/application/tokens` | `SharedModule` |
 | Logger | `LOGGER_TOKEN`, `ILogger` | `@/shared/logger` | none (global) |
@@ -174,7 +176,6 @@ When module A needs a narrow check from module B, A declares the port and token,
 Mention these if a task touches them; fix only when asked.
 
 - `ChannelLiveController` lacks `ScopeGuard` and `ChannelOwnershipGuard`, and cancelling never checks that the live belongs to the channel. Any active user can schedule or cancel on another user's active channel.
-- CORS `methods` in `main.ts` omits `PATCH`, although PATCH endpoints exist.
 - `RefreshTokenGuard` does not check the stored `revoked` flag, so refresh tokens still work after logout.
 - `AgeRules.isValidAge` overwrites its birthday check and compares years only.
 - `GetAuctionAnalyticsUsecase` output has hard-coded values (`avgBidPrice`, `avgViewers`, `lastSponsor`, `liveSubscribedChannel`) in its mapper. The analytics schemas exist but are not registered in the module.
